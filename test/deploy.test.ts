@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -31,6 +32,74 @@ describe('deploy/nginx: headers the CDN and the browser rely on', () => {
     const locations = conf.match(/location [^{]+\{[^}]*\}/g) ?? [];
     expect(locations.length).toBeGreaterThan(0);
     for (const l of locations.filter((x) => x.includes('add_header'))) expect(l).toContain('include /etc/nginx/headers.conf;');
+  });
+});
+
+describe('demo video: served from a read-only host folder, uncompressed, with byte ranges (decision 0014)', () => {
+  const video = (JSON.parse(read('config/app.json')) as { video: { path: string; bytes: number; sha256: string; cacheSeconds: number } }).video;
+  const conf = read('deploy/nginx/nginx.conf');
+  const loc = conf.slice(conf.indexOf(`location = ${video.path} {`), conf.indexOf('}', conf.indexOf(`location = ${video.path} {`)));
+  const name = video.path.split('/').pop() as string;
+
+  it('records the route, size, hash and cache time in config', () => {
+    expect(video.path).toMatch(/^\/video\/[\w.-]+\.mp4$/);
+    expect(Number.isInteger(video.bytes) && video.bytes > 0).toBe(true);
+    expect(video.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(Number.isInteger(video.cacheSeconds) && video.cacheSeconds > 0).toBe(true);
+  });
+
+  it('nginx serves the route from the mount as video/mp4, uncompressed, cached for video.cacheSeconds', () => {
+    expect(loc, `location = ${video.path}`).not.toBe('');
+    expect(loc).toContain(`alias /srv/video/${name};`);
+    expect(loc).toContain('default_type video/mp4;'); // mime.types maps .mp4 to video/mp4 as well
+    expect(loc).toContain('gzip off;');
+    expect(loc).toContain(`max-age=${video.cacheSeconds}"`);
+    expect(loc).not.toContain('try_files'); // a missing file must be a 404, not the page
+  });
+
+  it('compose mounts SISIR_VIDEO_DIR read-only at the folder nginx reads', () => {
+    expect(read('deploy/compose.yaml')).toMatch(/\$\{SISIR_VIDEO_DIR:\?[^}]*\}:\/srv\/video:ro/);
+  });
+
+  it('the proxy never compresses video (compression drops the length and the byte ranges)', () => {
+    expect(read('deploy/traefik.yaml.tmpl')).toMatch(/excludedContentTypes: \[[^\]]*video\/mp4/);
+  });
+
+  describe('deploy.sh video_check', () => {
+    let dir: string;
+    afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
+    const fn = read('deploy/deploy.sh').match(/^video_check\(\) \{[\s\S]*?^\}$/m)?.[0] ?? '';
+    // Runs only the function, against a fake config and a fake video folder: no repository data, no network.
+    const check = (content: string | null, mode = 0o644) => {
+      dir = mkdtempSync(join(tmpdir(), 'sisir-video-'));
+      mkdirSync(join(dir, 'config'));
+      mkdirSync(join(dir, 'deploy'));
+      mkdirSync(join(dir, 'video'));
+      const body = 'fake mp4 bytes';
+      const sha = execFileSync('sha256sum', { input: body }).toString().split(' ')[0];
+      writeFileSync(join(dir, 'config/app.json'), JSON.stringify({ video: { path: '/video/demo.mp4', bytes: body.length, sha256: sha } }));
+      if (content !== null) {
+        writeFileSync(join(dir, 'video/demo.mp4'), content);
+        chmodSync(join(dir, 'video/demo.mp4'), mode);
+      }
+      try {
+        return { code: 0, out: execFileSync('bash', ['-c', `${fn}\nvideo_check`], { cwd: join(dir, 'deploy'), env: { PATH: process.env.PATH ?? '/usr/bin:/bin', SISIR_VIDEO_DIR: join(dir, 'video') } }).toString() };
+      } catch (e) {
+        const err = e as { status: number; stdout: Buffer };
+        return { code: err.status, out: err.stdout.toString() };
+      }
+    };
+
+    it('passes the right file', () => {
+      expect(fn).not.toBe('');
+      expect(check('fake mp4 bytes')).toEqual({ code: 0, out: 'video demo.mp4: size and sha256 ok\n' });
+    });
+    it('refuses a missing file', () => expect(check(null)).toMatchObject({ code: 1, out: expect.stringMatching(/^video missing/) }));
+    it('refuses a file of another size', () => expect(check('short')).toMatchObject({ code: 1, out: expect.stringMatching(/not video.bytes/) }));
+    it('refuses a file of the same size and another hash', () =>
+      expect(check('fake mp4 bytez')).toMatchObject({ code: 1, out: expect.stringMatching(/does not match video.sha256/) }));
+    it('refuses a file the container user cannot read', () =>
+      expect(check('fake mp4 bytes', 0o600)).toMatchObject({ code: 1, out: expect.stringMatching(/chmod 0644/) }));
   });
 });
 

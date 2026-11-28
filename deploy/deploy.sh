@@ -10,10 +10,10 @@ cd "$(dirname "$0")"
 [ -r hos.env ] || { echo "deploy/hos.env missing (copy deploy/hos.env.example)"; exit 1; }
 # shellcheck disable=SC1091
 . ./hos.env
-: "${SISIR_DOMAIN:?}" "${SISIR_NETWORK:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}"
+: "${SISIR_DOMAIN:?}" "${SISIR_NETWORK:?}" "${SISIR_VIDEO_DIR:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}"
 BUILD_CMD=${BUILD_CMD:-docker build}
 MIN_FREE_GB=${MIN_FREE_GB:-20}
-export SISIR_NETWORK
+export SISIR_NETWORK SISIR_VIDEO_DIR
 DC="docker compose -f compose.yaml"
 URL="https://$SISIR_DOMAIN"
 HOLDER=sisir-undo
@@ -28,6 +28,21 @@ html_headers_ok() {
   local h
   h=$(curl -s -m 20 -o /dev/null -D - -H 'accept-encoding: br, gzip' "$URL/" | tr -d '\r' | tr 'A-Z' 'a-z') || return 1
   grep -E '^cache-control:.*no-transform' <<<"$h" >/dev/null && grep -E '^content-encoding: *(br|gzip)' <<<"$h" >/dev/null
+}
+
+# The demo video (decision 0014): the file named by config/app.json video.path must sit in SISIR_VIDEO_DIR with the
+# size and SHA-256 recorded there, and be readable by others (the container's nginx user is not the owner).
+video_check() {
+  local want name bytes sha f
+  want=$(python3 -c 'import json,os; v=json.load(open("../config/app.json")).get("video") or {}; p=v.get("path",""); print(p and "%s %s %s" % (os.path.basename(p), v["bytes"], v["sha256"]))') || return 1
+  [ -n "$want" ] || return 0
+  read -r name bytes sha <<<"$want"
+  f="$SISIR_VIDEO_DIR/$name"
+  [ -r "$f" ] || { echo "video missing: $f (config/app.json video.path)"; return 1; }
+  [ "$(stat -c %s "$f")" = "$bytes" ] || { echo "video $name is not video.bytes ($bytes) long"; return 1; }
+  [ "$(( 0$(stat -c %a "$f") & 04 ))" -ne 0 ] || { echo "video $name is not readable by others (chmod 0644)"; return 1; }
+  [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" ] || { echo "video $name does not match video.sha256"; return 1; }
+  echo "video $name: size and sha256 ok"
 }
 
 hold_previous() {  # $1 = image ID the replaced container ran: keep it by ID in a stopped container
@@ -60,6 +75,7 @@ case "${1:-}" in
     [ -z "$(git -C .. status --porcelain)" ] || { echo "working tree not clean: commit first (the image is built from HEAD)"; exit 1; }
     free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
     [ "$free" -ge "$MIN_FREE_GB" ] || { echo "less than ${MIN_FREE_GB} GB free on /, stopping"; exit 1; }
+    video_check || exit 1
     TAG=$(git -C .. rev-parse --short HEAD)-$(date -u +%Y%m%d%H%M)
     ctx=$(mktemp -d); trap 'rm -rf "$ctx"' EXIT
     git -C .. archive HEAD | tar -x -C "$ctx"   # clean tree: untracked and ignored files never reach the image

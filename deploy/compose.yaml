@@ -10,6 +10,9 @@ services:
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
+    volumes:
+      # The demo video (decision 0014): a host folder, read-only, outside the image.
+      - ${SISIR_VIDEO_DIR:?set SISIR_VIDEO_DIR in deploy/hos.env}:/srv/video:ro
     cpus: 0.25
     mem_limit: 64m
     networks: [proxy]
