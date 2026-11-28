@@ -17,6 +17,12 @@ contract is a new deployment, listed here with its new address.
   `anchor.nativeAnchorGas` in `config/app.json` (decision 0015).
 - `npm run wallet-run` in `scripts/testnet`: the same Native anchor on the testnet, signed by the QoreX wallet mock.
   Anchor 1 (block 10926121) and the first, out-of-gas try are in `evidence/wallet-native.json`.
+- `scripts/release.sh` publishes the `CHANGELOG.md` section of the `package.json` version as the GitHub release, on
+  the existing tag. The release title is `releaseTitle` in `config/repo.json`.
+
+### Changed
+
+- The 1.0.0 section lists its fixes under one "Fixed" heading. The fixes themselves are unchanged.
 
 ## [1.0.0] - 2026-11-23
 
@@ -27,6 +33,14 @@ contract is a new deployment, listed here with its new address.
 ### Fixed
 
 - The testnet setup creates `evidence/` before its first write, so the first transfer is always recorded.
+- S003 no longer flags a contract that decodes the raw `pqcKeyStatus` answer twice, for example the head first and
+  the full answer after. All decodes of one answer are now judged together.
+- Folder scans no longer skip a `lib`, `out` or `build` folder of your own, such as `contracts/lib/Math.sol`. These
+  names are now skipped only inside a toolchain root (a folder with `foundry.toml`, `hardhat.config.*`,
+  `truffle-config.js` or `package.json`). `node_modules` and `.git` are still skipped everywhere. The lists live in
+  `src/cli/walk.json`.
+- The wallet dialogs in the playground now fit a 320 px browser window on a computer. RainbowKit gave such a window its
+  desktop dialog, at least 368 px wide, so the right side was cut off. Phones keep RainbowKit's bottom sheet unchanged.
 
 ### Added
 
@@ -61,17 +75,6 @@ contract is a new deployment, listed here with its new address.
   title and description, the colour tokens and the logo. The address and card size live in `config/app.json` `site`.
 - The page head now names the share card: title, description, Open Graph and Twitter tags are filled at build time
   from `config/app.json` `site` and the default language's `meta` text. The image URL carries a hash of the card.
-
-### Fixed
-
-- S003 no longer flags a contract that decodes the raw `pqcKeyStatus` answer twice, for example the head first and
-  the full answer after. All decodes of one answer are now judged together.
-- Folder scans no longer skip a `lib`, `out` or `build` folder of your own, such as `contracts/lib/Math.sol`. These
-  names are now skipped only inside a toolchain root (a folder with `foundry.toml`, `hardhat.config.*`,
-  `truffle-config.js` or `package.json`). `node_modules` and `.git` are still skipped everywhere. The lists live in
-  `src/cli/walk.json`.
-- The wallet dialogs in the playground now fit a 320 px browser window on a computer. RainbowKit gave such a window its
-  desktop dialog, at least 368 px wide, so the right side was cut off. Phones keep RainbowKit's bottom sheet unchanged.
 
 [Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.0.0

@@ -33,6 +33,12 @@ The playground lives in `web/` with its own `package.json`: `cd web && npm ci &&
 - A design decision gets a short record in `docs/decisions/`, with how to undo it.
 - Source files stay under 400 lines. One topic per pull request; say how you tested it.
 
+## Releasing
+
+The version is in `package.json`, and its notes are its section of `CHANGELOG.md`. After the tag is pushed,
+`bash scripts/release.sh --apply` publishes that section, word for word, as the GitHub release. It never creates or
+moves a tag. Without `--apply` it only compares the release with the changelog.
+
 ## Reporting security issues
 
 Please don't open a public issue. See [SECURITY.md](SECURITY.md).

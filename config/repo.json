@@ -1,7 +1,8 @@
 {
-  "_comment": "GitHub About box for aimanmalib/sisir. scripts/repo-about.sh compares it with GitHub (default) or writes it (--apply). homepage must equal site.url and repo must match links.repo in config/app.json.",
+  "_comment": "GitHub About box for aimanmalib/sisir. scripts/repo-about.sh compares it with GitHub (default) or writes it (--apply). homepage must equal site.url and repo must match links.repo in config/app.json. releaseTitle is the GitHub release title for scripts/release.sh; {version} is package.json version.",
   "repo": "aimanmalib/sisir",
   "description": "A linter that catches post-quantum key and signature mistakes in QoreChain Solidity contracts before you deploy, as a CLI, a GitHub Action or a web playground.",
   "homepage": "https://sisir.sasateguh.com",
-  "topics": ["github-action", "hackathon", "linter", "post-quantum", "qorechain", "smart-contracts", "solidity", "static-analysis"]
+  "topics": ["github-action", "hackathon", "linter", "post-quantum", "qorechain", "smart-contracts", "solidity", "static-analysis"],
+  "releaseTitle": "Sisir {version}"
 }
