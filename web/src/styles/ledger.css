@@ -197,6 +197,11 @@
   color: var(--green-on-bench);
 }
 
+/* A shortened hash reads as one token: break around it, never inside it. */
+.step__ok code {
+  white-space: nowrap;
+}
+
 .step__aside {
   max-width: 62ch;
   color: var(--on-bench-soft);

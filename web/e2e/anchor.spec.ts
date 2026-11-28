@@ -65,6 +65,41 @@ test("QoreX as announced takes the same Native lane", async ({ page }) => {
   await anchorsThroughNative(page, "planned");
 });
 
+/**
+ * A QoreX that does not declare `signAndBroadcast` gets the older EVM lane: the hybrid-signed window, then the ledger
+ * call as an EVM transaction. The planned profile signs EVM transactions; only the capability is taken away, after the
+ * mock has injected itself.
+ */
+test("a QoreX without the Native capability opens a window, then anchors on the EVM lane", async ({ page }) => {
+  const chain = await installFakeChain(page);
+  await page.addInitScript({ content: createQorexMock({ profile: "planned" }).initScript() });
+  await page.addInitScript(() => {
+    const caps = (window as unknown as { qorex?: { native?: { capabilities?: string[] } } }).qorex?.native?.capabilities;
+    const at = caps?.indexOf("signAndBroadcast") ?? -1;
+    if (!caps || at < 0) throw new Error("e2e: the mock no longer declares signAndBroadcast");
+    caps.splice(at, 1);
+  });
+  await page.goto("/?lang=en");
+  const ledger = await connect(page);
+  const reportHash = await ledger.locator("code").first().getAttribute("title");
+
+  await ledger.getByRole("button", { name: "Open window in QoreX" }).click();
+  await expect(ledger.getByText(/^Window open for 0x/)).toBeVisible();
+  await expect(ledger.getByText("ML-DSA-87 layer: present", { exact: false })).toBeVisible();
+  // QoreX may register the account's ML-DSA-87 key in a transaction of its own first; one carries the window.
+  const windows = chain.nativeTxs.filter((tx) => contains(tx, "/qorechain.pqc.v1.MsgOpenEVMWindow"));
+  expect(windows).toHaveLength(1);
+  expect(contains(windows[0]!, E2E_LEDGER)).toBe(true);
+
+  await ledger.getByRole("button", { name: "Anchor this report" }).click();
+  await expect(ledger.getByText(/^Anchored in block \d+\./)).toBeVisible();
+  expect(chain.anchors).toHaveLength(1);
+  expect(chain.anchors[0]?.reportHash).toBe(reportHash);
+  expect(chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL))).toHaveLength(0);
+  await expect(page.getByRole("region", { name: "Recent anchors" }).locator("code").first()).toHaveAttribute("title", reportHash ?? "");
+  expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
+});
+
 test("declining in the wallet sends nothing and says so", async ({ page }) => {
   const chain = await open(page, "current", false);
   const ledger = page.getByRole("region", { name: "Anchor this report" });
