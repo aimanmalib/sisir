@@ -179,7 +179,7 @@ and anchored nothing. Both are in [`evidence/wallet-native.json`](evidence/walle
 |---|---|---|
 | CLI and rules (vitest) | 144 | every rule on its fixtures, the workshop vault, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script |
 | Playground (vitest) | 36 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes |
-| Playground end to end (Playwright) | 5 | the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, a declined signature, the wallet dialogs at 320 px |
+| Playground end to end (Playwright) | 6 | the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
 | Testnet setup (vitest) | 53 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK |
 
