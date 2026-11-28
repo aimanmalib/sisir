@@ -11,8 +11,9 @@ share memory with the others; they talk through files in the repository and a pl
 
 1. **Planner.** An agent read the fest rules, the prize page, the FAQ, the official QoreChain docs and the workshop
    examples, and wrote a product requirements document: the problem, the eight rules with the official sentence each
-   one comes from, what Sisir must not do, the Quantum Pass steps, the risks, and a plan cut into small slices. I read
-   it and approved it before any code was written.
+   one comes from, what Sisir must not do, the Quantum Pass steps, the risks, and a plan cut into small slices. It went
+   to the builder under a standing rule I set for my pipeline: enter online events I can win, after three written
+   reviews (idea, red team, final review). I did not hand-approve this document before the first commit.
 2. **Builder.** An agent takes the next slice in the plan, builds it, runs the related tests, and commits in small
    steps. One slice per session. It may only change the files the slice needs.
 3. **Reviewer.** A separate agent, started fresh, reads the diff and the running result. It breaks the code on purpose
@@ -62,14 +63,19 @@ Other AI mistakes caught before they reached a judge:
 
 ## Human contribution
 
-I am a solo builder. These parts are mine and are not delegated to an agent:
+I am a solo builder. This is what I did, and what I did not do.
 
-- **Deciding.** Entering the fest with a second project, the Quantum Pass category, and approving the requirements
-  document, which fixes the eight rules, their sources and what is out of scope.
-- **Design direction.** I approved the visual direction of the playground before it was built.
-- **Accounts and money.** Registering on the fest site, holding the test wallet, and funding the test accounts from the
-  faucet. The agents never hold my login.
-- **Publishing.** Creating the project page, reviewing and uploading the video, and anything posted in my name.
+- **The pipeline.** I built the system these agents run in: the planner, builder and reviewer roles, the gates between
+  them and the rules they work under. That is most of my work on this project.
+- **Deciding.** I set the standing rule that entered this fest. Under it the agents chose to enter a second project,
+  the Quantum Pass category and the use case, and I could stop or change any of them. I did not need to.
+- **Design.** The playground follows a taste file I keep: fonts, colours, and layouts I have rejected before. The
+  reviewer agent checks the pages against it. I did not approve these pages one by one.
+- **Accounts and money.** The accounts are mine. I log in myself. At my request, an agent session drove my logged-in
+  browser to claim test funds from the faucet into the entry's test wallet, and a script then moved gas money from it
+  to Sisir's project account once. That wallet holds testnet coins only, and the agents' scripts sign with it. The
+  agents never see my passwords.
+- **Publishing.** Anything posted in my name goes out from my own accounts, and I can read it first.
 - **Judgement calls the agents escalate to me.** Anything about money, public wording about me, or access I have not
   given.
 
@@ -79,3 +85,5 @@ by Sascha Ende, ende.app (CC BY 4.0).
 The voice reads a few words in a respelled form so they come out right, for example "F.A.Q." and "C.I.". The captions
 keep the real spelling. A speech-to-text pass on the final mix matches the script word for word except for the names.
 It writes "Sisir" as "CCER", "QoreChain" as "Corchain" and "QoreX" as "CoreX", because it does not know those words.
+An agent checked the audio against the script by transcription before the video went on the site. I have not watched
+the final cut from start to end.
