@@ -119,6 +119,10 @@
     "send": "Sauhkan laporan ini",
     "sending": "Menunggu transaksi…",
     "anchored": "Disauhkan dalam blok {block}.",
+    "nativeStep": "Sauh dari QoreX",
+    "nativeHint": "Satu transaksi Native menjalankan SisirLedger.anchor dengan dua cincangan dan bilangan dapatan. QoreX menandatanganinya dengan kunci secp256k1 dan ML-DSA-87 anda serentak, jadi EVM window tidak diperlukan. Jika akaun ini belum ada kunci ML-DSA-87 di rantai, QoreX mendaftarkannya dahulu dalam transaksinya sendiri.",
+    "anchoredNoBlock": "Disauhkan.",
+    "nativeAccount": "Lejar merekodkannya untuk {account}, bentuk EVM akaun QoreX anda.",
     "tx": "Transaksi {hash}",
     "shield": {
       "shielded": "ada",

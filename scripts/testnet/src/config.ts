@@ -43,6 +43,10 @@ export interface AnchorConfig {
   windowMaxTxs: number;
   gasLimit: number;
   maxFeePerGasWei: string;
+  /** Gas for the Native window transaction. */
+  nativeGasLimit: number;
+  /** Gas for the Native anchor, one MsgCrossVMCall into SisirLedger.anchor (decision 0015). */
+  nativeAnchorGas: number;
 }
 
 /** The chain values shared with the playground, from config/app.json. */

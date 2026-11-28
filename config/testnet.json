@@ -26,5 +26,11 @@
     "priorityFeeWei": "12500000000",
     "defaultTarget": "fixtures/workshop"
   },
-  "evidence": "evidence/testnet.json"
+  "evidence": "evidence/testnet.json",
+  "walletRun": {
+    "_comment": "npm run wallet-run (decision 0015): the playground's Native anchor, signed by the QoreX wallet mock in its current profile (what QoreX does today). accountIndex: the mock's account on the shared phrase; the mock derives a different address from the project accounts at the same index. When it holds less than half of fundUqor, the project account sends it fundUqor.",
+    "accountIndex": 10,
+    "fundUqor": "500000",
+    "evidence": "evidence/wallet-native.json"
+  }
 }

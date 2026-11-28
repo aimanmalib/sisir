@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["native.ts", "src", "test", "vitest.config.ts"]
+  "include": ["native.ts", "wallet-run.ts", "src", "test", "vitest.config.ts"]
 }

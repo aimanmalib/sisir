@@ -31,6 +31,8 @@ export interface AppConfig {
     maxFeePerGasWei: string;
     /** Gas hint for the native window transaction; QoreX clamps it to 100,000 to 5,000,000. */
     nativeGasLimit: number;
+    /** Gas for the Native anchor, one `MsgCrossVMCall` into SisirLedger.anchor (decision 0015). The fee is the whole limit. */
+    nativeAnchorGas: number;
     recentLimit: number;
   };
   /** The demo video this site serves from a host folder (decision 0014). path is a same-origin route. */

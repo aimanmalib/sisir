@@ -45,6 +45,7 @@
     "gasLimit": 250000,
     "maxFeePerGasWei": "112500000000",
     "nativeGasLimit": 400000,
+    "nativeAnchorGas": 1000000,
     "recentLimit": 5
   },
   "cover": {

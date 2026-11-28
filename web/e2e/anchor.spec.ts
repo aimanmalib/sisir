@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createQorexMock } from "@qorechain/qorex-wallet-mock";
+import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
 import { E2E_LEDGER, installFakeChain } from "./fake-chain.js";
 
 type Profile = "current" | "planned";
@@ -32,38 +33,36 @@ test("the report slip shows the hashes the CLI computes, before any wallet", asy
   await expect(page.getByRole("region", { name: "Recent anchors" }).getByText("No anchors yet.")).toBeVisible();
 });
 
-test("QoreX today: the window opens hybrid-signed, and the EVM step says QoreX cannot sign it yet", async ({ page }) => {
-  const chain = await open(page, "current");
-  const ledger = await connect(page);
-
-  await ledger.getByRole("button", { name: "Open window in QoreX" }).click();
-  await expect(ledger.getByText(/^Window open for 0x/)).toBeVisible();
-  await expect(ledger.getByText("ML-DSA-87 layer: present", { exact: false })).toBeVisible();
-  const windowTx = chain.nativeTxs.at(-1);
-  expect(windowTx && contains(windowTx, "/qorechain.pqc.v1.MsgOpenEVMWindow")).toBe(true);
-  expect(windowTx && contains(windowTx, E2E_LEDGER)).toBe(true);
-
-  await ledger.getByRole("button", { name: "Anchor this report" }).click();
-  await expect(ledger.getByRole("alert")).toContainText("QoreX does not sign EVM transactions yet");
-  expect(chain.anchors).toHaveLength(0);
-});
-
-test("QoreX as announced: the anchor lands and the recent list shows it", async ({ page }) => {
-  const chain = await open(page, "planned");
+/** The Native lane (decision 0015): one hybrid-signed MsgCrossVMCall runs SisirLedger.anchor, with no EVM window. */
+async function anchorsThroughNative(page: Page, profile: Profile) {
+  const chain = await open(page, profile);
   const ledger = await connect(page);
   const reportHash = await ledger.locator("code").first().getAttribute("title");
+  await expect(ledger.getByRole("button", { name: "Open window in QoreX" })).toHaveCount(0);
 
-  await ledger.getByRole("button", { name: "Open window in QoreX" }).click();
-  await expect(ledger.getByText(/^Window open for 0x/)).toBeVisible();
   await ledger.getByRole("button", { name: "Anchor this report" }).click();
   await expect(ledger.getByText(/^Anchored in block \d+\./)).toBeVisible();
+  await expect(ledger.getByText("ML-DSA-87 layer: present", { exact: false })).toBeVisible();
+  await expect(ledger.getByText(/^The ledger records it for 0x/)).toBeVisible();
 
+  const crossVm = chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL));
+  expect(crossVm).toHaveLength(1);
+  expect(contains(crossVm[0]!, E2E_LEDGER)).toBe(true);
+  expect(chain.nativeTxs.some((tx) => contains(tx, "/qorechain.pqc.v1.MsgOpenEVMWindow"))).toBe(false);
   expect(chain.anchors).toHaveLength(1);
   expect(chain.anchors[0]?.reportHash).toBe(reportHash);
   expect(chain.anchors[0]?.findings).toBe(2);
   const recent = page.getByRole("region", { name: "Recent anchors" });
   await expect(recent.locator("code").first()).toHaveAttribute("title", reportHash ?? "");
   expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
+}
+
+test("QoreX today: one hybrid-signed Native call anchors the report, with no EVM window", async ({ page }) => {
+  await anchorsThroughNative(page, "current");
+});
+
+test("QoreX as announced takes the same Native lane", async ({ page }) => {
+  await anchorsThroughNative(page, "planned");
 });
 
 test("declining in the wallet sends nothing and says so", async ({ page }) => {
@@ -74,10 +73,11 @@ test("declining in the wallet sends nothing and says so", async ({ page }) => {
   await page.evaluate(() => (window as unknown as { __qorexMock: { approveNext(): void } }).__qorexMock.approveNext());
   await expect(ledger.getByRole("button", { name: /^Connected: / })).toBeVisible();
 
-  await ledger.getByRole("button", { name: "Open window in QoreX" }).click();
+  await ledger.getByRole("button", { name: "Anchor this report" }).click();
   await page.evaluate(() => (window as unknown as { __qorexMock: { rejectNext(): void } }).__qorexMock.rejectNext());
   await expect(ledger.getByRole("alert")).toContainText("You declined in the wallet");
-  expect(chain.nativeTxs).toHaveLength(0);
+  expect(chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL))).toHaveLength(0);
+  expect(chain.anchors).toHaveLength(0);
 });
 
 /** Where the dialog box sits against the viewport, and whether the page scrolls sideways. */

@@ -12,6 +12,11 @@ contract is a new deployment, listed here with its new address.
   compression. `deploy/deploy.sh` checks the file's size and SHA-256 first (decision 0014).
 - The playground masthead and footer link the demo video, in English and Bahasa Melayu. The README links it at the top,
   in "The playground" and in the Malay section.
+- With a QoreX that signs Native transactions, the playground anchors a report with one hybrid-signed
+  `MsgCrossVMCall` into `SisirLedger.anchor`, with no EVM window, so the flow finishes in QoreX today. Gas is
+  `anchor.nativeAnchorGas` in `config/app.json` (decision 0015).
+- `npm run wallet-run` in `scripts/testnet`: the same Native anchor on the testnet, signed by the QoreX wallet mock.
+  Anchor 1 (block 10926121) and the first, out-of-gas try are in `evidence/wallet-native.json`.
 
 ## [1.0.0] - 2026-11-23
 

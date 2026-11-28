@@ -8,6 +8,7 @@ import { config } from '../config.js';
 import { appChainId } from '../wagmi.js';
 import { classifyAnchorError, type AnchorErrorKind } from './errors.js';
 import { sisirLedgerAbi } from './ledger.js';
+import { anchorFromNative, nativeSender } from './nativeAnchor.js';
 import { openWindowMessage } from './windowMessage.js';
 
 export interface WindowReceipt {
@@ -20,10 +21,19 @@ export interface WindowReceipt {
 }
 
 export interface AnchorReceipt {
-  txHash: `0x${string}`;
-  blockNumber: bigint;
+  txHash: string;
+  /** Null when the wallet returned before the block. */
+  blockNumber: bigint | null;
   reportHash: string;
+  /** Native: one `MsgCrossVMCall` signed in QoreX (decision 0015). EVM: an EVM transaction inside an open window. */
+  lane: AnchorLane;
+  /** Native lane only: QoreX's reading of the committed transaction. */
+  shield?: string;
+  /** Native lane only: the 0x account the ledger recorded. */
+  account?: string;
 }
+
+export type AnchorLane = 'native' | 'evm';
 
 export type StepState<T> =
   | { status: 'idle' }
@@ -31,13 +41,18 @@ export type StepState<T> =
   | { status: 'done'; receipt: T }
   | { status: 'error'; kind: AnchorErrorKind; detail?: string };
 
-/** The two transactions of "Anchor this report": the hybrid-signed window, then the ledger call. */
+/**
+ * "Anchor this report". With a QoreX that can sign Native transactions, one hybrid-signed `MsgCrossVMCall` runs
+ * the ledger call. Otherwise two transactions: the hybrid-signed window, then the ledger call on the EVM lane.
+ */
 export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | null) {
   const [windowStep, setWindowStep] = useState<StepState<WindowReceipt>>({ status: 'idle' });
   const [anchorStep, setAnchorStep] = useState<StepState<AnchorReceipt>>({ status: 'idle' });
   const { writeContractAsync } = useWriteContract();
   const client = usePublicClient({ chainId: appChainId });
   const queries = useQueryClient();
+  // Read on every render: QoreX may inject its provider after the page has loaded.
+  const lane: AnchorLane = nativeSender() ? 'native' : 'evm';
 
   // A different report needs its own anchor; the window stays open for it.
   const reportHash = digest?.reportHash ?? null;
@@ -78,7 +93,34 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
     }
   }, [ledger]);
 
-  const anchor = useCallback(async () => {
+  const anchorNative = useCallback(async () => {
+    const native = nativeSender();
+    if (!ledger || !digest || !client || !native) return;
+    setAnchorStep({ status: 'pending' });
+    try {
+      const out = await anchorFromNative(native, client, ledger, digest);
+      if (out.code !== 0) {
+        setAnchorStep({ status: 'error', kind: 'chainRefused', detail: `code ${out.code}, ${out.txHash}` });
+        return;
+      }
+      setAnchorStep({
+        status: 'done',
+        receipt: {
+          txHash: out.txHash,
+          blockNumber: out.height !== undefined ? BigInt(out.height) : null,
+          reportHash: digest.reportHash,
+          lane: 'native',
+          shield: out.shield,
+          account: out.account,
+        },
+      });
+      await queries.invalidateQueries();
+    } catch (error) {
+      setAnchorStep({ status: 'error', kind: classifyAnchorError(error) });
+    }
+  }, [client, digest, ledger, queries]);
+
+  const anchorEvm = useCallback(async () => {
     if (!ledger || !digest || !client) return;
     setAnchorStep({ status: 'pending' });
     try {
@@ -95,12 +137,12 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
         setAnchorStep({ status: 'error', kind: 'chainRefused', detail: txHash });
         return;
       }
-      setAnchorStep({ status: 'done', receipt: { txHash, blockNumber: receipt.blockNumber, reportHash: digest.reportHash } });
+      setAnchorStep({ status: 'done', receipt: { txHash, blockNumber: receipt.blockNumber, reportHash: digest.reportHash, lane: 'evm' } });
       await queries.invalidateQueries();
     } catch (error) {
       setAnchorStep({ status: 'error', kind: classifyAnchorError(error) });
     }
   }, [client, digest, ledger, queries, writeContractAsync]);
 
-  return { windowStep, anchorStep, openWindow, anchor };
+  return { lane, windowStep, anchorStep, openWindow, anchor: lane === 'native' ? anchorNative : anchorEvm };
 }

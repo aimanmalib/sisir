@@ -1,34 +1,8 @@
 import { checkOpenEvmWindowParams, evmWindowCost, OPEN_EVM_WINDOW_TYPE_URL, toEvmAddress } from '@qorechain/evm/window';
 import { config } from '../config.js';
+import { stringField, uintField, type EncodedMessage } from './proto.js';
 
-/** A native-lane message as QoreX `signAndBroadcast` takes it: type URL and protobuf bytes. */
-export interface EncodedMessage {
-  typeUrl: string;
-  value: Uint8Array;
-}
-
-const utf8 = new TextEncoder();
-
-function varint(out: number[], value: bigint): void {
-  let v = value;
-  while (v > 0x7fn) {
-    out.push(Number(v & 0x7fn) | 0x80);
-    v >>= 7n;
-  }
-  out.push(Number(v));
-}
-
-function stringField(out: number[], field: number, value: string): void {
-  const bytes = utf8.encode(value);
-  varint(out, BigInt((field << 3) | 2));
-  varint(out, BigInt(bytes.length));
-  out.push(...bytes);
-}
-
-function uintField(out: number[], field: number, value: bigint): void {
-  varint(out, BigInt(field << 3));
-  varint(out, value);
-}
+export type { EncodedMessage } from './proto.js';
 
 export interface WindowRequest {
   /** The `qor1…` account that signs, which is also the account the window opens for. */

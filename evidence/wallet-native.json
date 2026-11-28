@@ -1,0 +1,78 @@
+{
+  "what": "The playground's Native anchor on the testnet: QoreX signAndBroadcast, one MsgCrossVMCall into SisirLedger.anchor, no EVM window",
+  "signer": "@qorechain/qorex-wallet-mock 0.1.0, profile current (what QoreX does today), not the QoreX extension",
+  "recorded_at": "2026-11-28T19:04:48.959Z",
+  "ledger": "0xd457db8651842898ca63784dfc006b6d85dacc50",
+  "account": {
+    "native": "qor1vuny2x2tz628u7s30m72f9udy66d7am8d4w6e0",
+    "evm": "0x672645194b16947e7a117efca4978d26b4df7767",
+    "key_ready_before": true,
+    "key_ready_after": true
+  },
+  "target": "fixtures/workshop",
+  "report": {
+    "reportHash": "0x9f7a51026334ed055168741de5aa20bfa3e95096af3e5f7f2f05cc91aa13a237",
+    "sourceHash": "0x4188df0d539ce2d65dc6ed932b5ee41a4278f874a3f78e770f01717bef58745d",
+    "findings": 2,
+    "files": [
+      "QDayVault_v0_buggy.sol",
+      "QDayVault_v1_fixed.sol"
+    ]
+  },
+  "steps": [
+    {
+      "step": "anchor: SisirLedger.anchor from the Native lane, one MsgCrossVMCall signed in the wallet",
+      "cosmos_tx": "D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26",
+      "code": 0,
+      "height": 10926121,
+      "shield": "shielded",
+      "gas_wanted": 1000000,
+      "gas_used": 447052
+    }
+  ],
+  "rest": {
+    "code": 0,
+    "height": 10926121,
+    "messages": [
+      "/qorechain.crossvm.v1.MsgCrossVMCall"
+    ],
+    "extension_options": [
+      "/qorechain.pqc.v1.PQCHybridSignature"
+    ]
+  },
+  "anchor": {
+    "id": 1,
+    "account": "0x672645194b16947e7A117efcA4978d26b4Df7767",
+    "block": 10926121,
+    "account_is_wallet": true
+  },
+  "first_attempt": {
+    "note": "the run before this one, same day",
+    "steps": [
+      {
+        "step": "fund: the project account sends 500000 uqor (project script, not the wallet)",
+        "cosmos_tx": "4E2CE36699F92818FFA45C76123CFC2ADA1DED70D121A9D946056B91C96B96EC",
+        "code": 0,
+        "height": 10926038,
+        "gas_wanted": 400000,
+        "gas_used": 201065
+      },
+      {
+        "step": "register key: the wallet mock registers its ML-DSA-87 key in its own transaction before the first one it sends",
+        "cosmos_tx": "C3F825A7C2F160F6C0725BBE094E19A042B2AE47497E2B25FC194868516F87FF",
+        "code": 0,
+        "height": 10926042,
+        "gas_wanted": 400000,
+        "gas_used": 278356
+      },
+      {
+        "step": "anchor at 400000 gas (anchor.nativeGasLimit): out of gas inside the cross-VM EVM call, nothing anchored; anchor.nativeAnchorGas (1000000) was added for this call",
+        "cosmos_tx": "B0092FEFE94A231F74A0132D89C4E0995E61764FDD215630CECF68F2907CD571",
+        "code": 11,
+        "height": 10926044,
+        "gas_wanted": 400000,
+        "gas_used": 446949
+      }
+    ]
+  }
+}

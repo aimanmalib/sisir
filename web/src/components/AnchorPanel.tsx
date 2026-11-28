@@ -2,7 +2,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useState, type ReactNode } from 'react';
 import { useAccount } from 'wagmi';
 import type { AnchorDockProps } from '../anchor/AnchorDock.js';
-import { useAnchor, type StepState } from '../anchor/useAnchor.js';
+import { useAnchor, type AnchorReceipt, type StepState } from '../anchor/useAnchor.js';
 import { config } from '../config.js';
 import { useI18n } from '../i18n/i18n.js';
 
@@ -69,11 +69,38 @@ function StepError({ step }: { step: StepState<unknown> }) {
   );
 }
 
-/** "Anchor this report": the report slip, then connect, open a window, anchor. */
+/** The ledger call's button: the same label on both lanes. */
+function AnchorButton({ step, enabled, onClick }: { step: StepState<AnchorReceipt>; enabled: boolean; onClick: () => Promise<void> }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className={step.status === 'done' ? 'btn' : 'btn btn--primary'} onClick={() => void onClick()} disabled={!enabled || step.status === 'pending'}>
+      {step.status === 'pending' ? t('anchor.sending') : t('anchor.send')}
+    </button>
+  );
+}
+
+/** Where the anchor landed. The Native lane also says whether the ML-DSA-87 layer is in the transaction, and for which account. */
+function AnchorDone({ step }: { step: StepState<AnchorReceipt> }) {
+  const { t } = useI18n();
+  if (step.status !== 'done') return null;
+  const r = step.receipt;
+  return (
+    <>
+      <p className="step__ok" role="status">
+        {r.blockNumber !== null ? t('anchor.anchored', { block: r.blockNumber.toString() }) : t('anchor.anchoredNoBlock')}{' '}
+        {r.shield ? `${t('anchor.shieldLabel', { state: t(`anchor.shield.${r.shield}`) })} ` : null}
+        <code title={r.txHash}>{t('anchor.tx', { hash: short(r.txHash) })}</code>
+      </p>
+      {r.account ? <p className="step__aside">{t('anchor.nativeAccount', { account: short(r.account) })}</p> : null}
+    </>
+  );
+}
+
+/** "Anchor this report": the report slip, then connect and anchor (Native lane), or connect, open a window, anchor (EVM lane). */
 export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProps & { ledger: `0x${string}` | null }) {
   const { t } = useI18n();
   const { isConnected, chainId, address } = useAccount();
-  const { windowStep, anchorStep, openWindow, anchor } = useAnchor(digest, ledger);
+  const { lane, windowStep, anchorStep, openWindow, anchor } = useAnchor(digest, ledger);
   const onChain = isConnected && chainId === config.chain.id;
   const live = ledger !== null && digest !== null;
   const windowDone = windowStep.status === 'done';
@@ -127,39 +154,42 @@ export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProp
             }}
           </ConnectButton.Custom>
         </Step>
-        <Step
-          n={2}
-          title={t('anchor.step2')}
-          hint={t('anchor.step2Hint', { txs: a.windowMaxTxs, blocks: a.windowBlocks })}
-          state={windowDone ? 'done' : onChain ? 'now' : 'todo'}
-        >
-          <button type="button" className={windowDone ? 'btn' : 'btn btn--primary'} onClick={() => void openWindow()} disabled={!live || !onChain || windowStep.status === 'pending'}>
-            {windowStep.status === 'pending' ? t('anchor.opening') : t('anchor.open')}
-          </button>
-          {windowStep.status === 'done' ? (
-            <p className="step__ok" role="status">
-              {t('anchor.windowOpen', { account: short(windowStep.receipt.account) })}{' '}
-              {t('anchor.shieldLabel', { state: t(`anchor.shield.${windowStep.receipt.shield}`) })}{' '}
-              <code title={windowStep.receipt.txHash}>{t('anchor.tx', { hash: short(windowStep.receipt.txHash) })}</code>
-            </p>
-          ) : null}
-          {windowStep.status === 'done' && address && windowStep.receipt.account.toLowerCase() !== address.toLowerCase() ? (
-            <p className="step__aside">{t('anchor.windowOther', { evm: short(address) })}</p>
-          ) : null}
-          <StepError step={windowStep} />
-        </Step>
-        <Step n={3} title={t('anchor.step3')} hint={t('anchor.step3Hint')} state={anchorStep.status === 'done' ? 'done' : windowDone ? 'now' : 'todo'}>
-          <button type="button" className={anchorStep.status === 'done' ? 'btn' : 'btn btn--primary'} onClick={() => void anchor()} disabled={!live || !onChain || !windowDone || anchorStep.status === 'pending'}>
-            {anchorStep.status === 'pending' ? t('anchor.sending') : t('anchor.send')}
-          </button>
-          {anchorStep.status === 'done' ? (
-            <p className="step__ok" role="status">
-              {t('anchor.anchored', { block: anchorStep.receipt.blockNumber.toString() })}{' '}
-              <code title={anchorStep.receipt.txHash}>{t('anchor.tx', { hash: short(anchorStep.receipt.txHash) })}</code>
-            </p>
-          ) : null}
-          <StepError step={anchorStep} />
-        </Step>
+        {lane === 'native' ? (
+          <Step n={2} title={t('anchor.nativeStep')} hint={t('anchor.nativeHint')} state={anchorStep.status === 'done' ? 'done' : onChain ? 'now' : 'todo'}>
+            <AnchorButton step={anchorStep} enabled={live && onChain} onClick={anchor} />
+            <AnchorDone step={anchorStep} />
+            <StepError step={anchorStep} />
+          </Step>
+        ) : (
+          <>
+            <Step
+              n={2}
+              title={t('anchor.step2')}
+              hint={t('anchor.step2Hint', { txs: a.windowMaxTxs, blocks: a.windowBlocks })}
+              state={windowDone ? 'done' : onChain ? 'now' : 'todo'}
+            >
+              <button type="button" className={windowDone ? 'btn' : 'btn btn--primary'} onClick={() => void openWindow()} disabled={!live || !onChain || windowStep.status === 'pending'}>
+                {windowStep.status === 'pending' ? t('anchor.opening') : t('anchor.open')}
+              </button>
+              {windowStep.status === 'done' ? (
+                <p className="step__ok" role="status">
+                  {t('anchor.windowOpen', { account: short(windowStep.receipt.account) })}{' '}
+                  {t('anchor.shieldLabel', { state: t(`anchor.shield.${windowStep.receipt.shield}`) })}{' '}
+                  <code title={windowStep.receipt.txHash}>{t('anchor.tx', { hash: short(windowStep.receipt.txHash) })}</code>
+                </p>
+              ) : null}
+              {windowStep.status === 'done' && address && windowStep.receipt.account.toLowerCase() !== address.toLowerCase() ? (
+                <p className="step__aside">{t('anchor.windowOther', { evm: short(address) })}</p>
+              ) : null}
+              <StepError step={windowStep} />
+            </Step>
+            <Step n={3} title={t('anchor.step3')} hint={t('anchor.step3Hint')} state={anchorStep.status === 'done' ? 'done' : windowDone ? 'now' : 'todo'}>
+              <AnchorButton step={anchorStep} enabled={live && onChain && windowDone} onClick={anchor} />
+              <AnchorDone step={anchorStep} />
+              <StepError step={anchorStep} />
+            </Step>
+          </>
+        )}
       </ol>
     </section>
   );

@@ -14,6 +14,7 @@ npm run native -- key      # register the project account's ML-DSA-87 key with p
 (cd ../../contracts && forge build)
 npm run native -- deploy   # deploy SisirLedger through a one-transaction EVM window
 npm run native -- anchor fixtures/workshop   # the keyless account is refused, then the project account anchors
+npm run wallet-run   # the playground's Native anchor, signed by the QoreX wallet mock (decision 0015)
 ```
 
 Values are in [`config/testnet.json`](../../config/testnet.json). What was sent is recorded in

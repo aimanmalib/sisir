@@ -5,11 +5,14 @@ import {
   keccak256,
   parseTransaction,
   recoverTransactionAddress,
+  toFunctionSelector,
   toHex,
   type Hex,
   type TransactionSerialized,
 } from "viem";
+import { toEvmAddress } from "@qorechain/evm/window";
 import { sisirLedgerAbi } from "../src/anchor/abi.js";
+import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
 
 /** The ledger address the e2e build points at (VITE_SISIR_LEDGER). Nothing is deployed there: the fake answers. */
 export const E2E_LEDGER = "0x00000000000000000000000000000000005151a1";
@@ -41,6 +44,20 @@ function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) });
 }
 
+const ANCHOR_SELECTOR = Buffer.from(toFunctionSelector("anchor(bytes32,bytes32,uint16)").slice(2), "hex");
+
+/**
+ * A Native transaction that carries a `MsgCrossVMCall` into the ledger: the signer and the `anchor` call inside it.
+ * Read from the signed bytes by search, which is enough for the one message shape the page sends.
+ */
+function crossVmAnchor(tx: Buffer): { sender: string; data: Hex } | null {
+  if (!tx.includes(Buffer.from(CROSS_VM_CALL_TYPE_URL)) || !tx.includes(Buffer.from(E2E_LEDGER))) return null;
+  const sender = /qor1[02-9ac-hj-np-z]{38}/.exec(tx.toString("latin1"))?.[0];
+  const at = tx.indexOf(ANCHOR_SELECTOR);
+  if (!sender || at < 0) return null;
+  return { sender, data: `0x${tx.subarray(at, at + 4 + 96).toString("hex")}` };
+}
+
 /** Answers the testnet REST and EVM endpoints inside the browser, so the anchor flow runs offline. */
 export async function installFakeChain(page: Page): Promise<FakeChain> {
   const chain: FakeChain = { nativeTxs: [], anchors: [], unknown: [] };
@@ -57,6 +74,12 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
     if (path === "/cosmos/tx/v1beta1/txs" && req.method() === "POST") {
       const bytes = Buffer.from((req.postDataJSON() as { tx_bytes: string }).tx_bytes, "base64");
       chain.nativeTxs.push(new Uint8Array(bytes));
+      const call = crossVmAnchor(bytes);
+      if (call) {
+        const args = decodeFunctionData({ abi: sisirLedgerAbi, data: call.data }).args as readonly [Hex, Hex, number];
+        block += 1n;
+        chain.anchors.push({ account: toEvmAddress(call.sender) as Hex, reportHash: args[0], sourceHash: args[1], findings: args[2], blockNumber: block, timestamp: 1_764_000_000n });
+      }
       return json(route, { tx_response: { code: 0, codespace: "", raw_log: "", txhash: keccak256(bytes).slice(2).toUpperCase() } });
     }
     if (path.startsWith("/cosmos/tx/v1beta1/txs/")) {
@@ -103,7 +126,10 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
       case "eth_call": {
         const { data } = params[0] as { data: Hex };
         const call = decodeFunctionData({ abi: sisirLedgerAbi, data });
-        if (call.functionName !== "latest") throw new Error(`fake chain: eth_call ${call.functionName}`);
+        // QoreX registers the key in its own transaction before the first one it sends; any earlier Native transaction counts.
+        if (call.functionName === "isQuantumReady") return encodeFunctionResult({ abi: sisirLedgerAbi, functionName: "isQuantumReady", result: chain.nativeTxs.length > 0 });
+        if (call.functionName === "anchor") return encodeFunctionResult({ abi: sisirLedgerAbi, functionName: "anchor", result: BigInt(chain.anchors.length) });
+        if (call.functionName !== "latest") throw new Error(`fake chain: eth_call ${data.slice(0, 10)}`);
         const list = [...chain.anchors].reverse().slice(0, Number(call.args[0]));
         return encodeFunctionResult({ abi: sisirLedgerAbi, functionName: "latest", result: list });
       }

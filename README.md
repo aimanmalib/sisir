@@ -134,8 +134,11 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 [`docs/decisions/0003-web-scaffold.md`](docs/decisions/0003-web-scaffold.md) records the version, the date and how to
 check it. Later commits build on that scaffold and never rewrite it.
 
-Below the code there is a ledger band. It connects QoreX through RainbowKit, opens an EVM access window with one
-hybrid-signed `MsgOpenEVMWindow` from QoreX, and then calls `SisirLedger.anchor(reportHash, sourceHash, findings)`.
+Below the code there is a ledger band. It connects QoreX through RainbowKit. QoreX does not sign EVM transactions
+yet, so the page sends the anchor as one hybrid-signed Native transaction: a `MsgCrossVMCall` that runs
+`SisirLedger.anchor(reportHash, sourceHash, findings)`, with no EVM window
+([decision 0015](docs/decisions/0015-anchor-through-the-native-lane.md)). A wallet without that Native capability gets
+the older path: a hybrid-signed `MsgOpenEVMWindow`, then the EVM call.
 The report hash leaves out the message text, so the English and Malay reports give the same hash, and the CLI computes
 it the same way ([`src/report/hash.ts`](src/report/hash.ts)). Recent anchors are read from the public EVM RPC, with no
 wallet needed. [`docs/decisions/0006-anchor-flow.md`](docs/decisions/0006-anchor-flow.md) has the details.
@@ -163,15 +166,22 @@ Each EVM transaction went through an EVM access window for one transaction, open
 with no key cannot open a window to send a transaction at all.
 [`scripts/testnet`](scripts/testnet) did all of it ([decision 0013](docs/decisions/0013-ledger-deploy-and-anchor.md)).
 
+Anchor 1 took the playground's route. `npm run wallet-run` in `scripts/testnet` built the same `MsgCrossVMCall` the page
+builds and had the official QoreX test wallet (`@qorechain/qorex-wallet-mock`, profile `current`) sign it, from a fresh
+account. The wallet registered the account's ML-DSA-87 key in its own transaction first. The anchor landed in block
+10926121 (Cosmos tx `D6E26BAC…AB10D26`, code 0, with the `PQCHybridSignature` extension), recorded for the wallet's
+account `0x672645194b16947e7a117efca4978d26b4df7767`. It used 447,052 gas; the first try at 400,000 ran out of gas
+and anchored nothing. Both are in [`evidence/wallet-native.json`](evidence/wallet-native.json).
+
 ## Tests
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 109 | every rule on its fixtures, the workshop vault, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script |
-| Playground (vitest) | 23 | components, the Malay and English text, code highlighting, the window message bytes |
-| Playground end to end (Playwright) | 4 | the anchor flow in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned |
+| CLI and rules (vitest) | 144 | every rule on its fixtures, the workshop vault, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script |
+| Playground (vitest) | 36 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes |
+| Playground end to end (Playwright) | 5 | the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
-| Testnet setup (vitest) | 47 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal |
+| Testnet setup (vitest) | 53 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK |
 
 The numbers are from the last full run of [`scripts/gerbang-ujian.sh`](scripts/gerbang-ujian.sh), which CI runs. It
 also type-checks, builds the playground and scans the history for secrets.
@@ -183,11 +193,14 @@ also type-checks, builds the playground and scans the history for secrets.
   reason it cannot see. [`docs/rules.md`](docs/rules.md) lists what each rule does not catch.
 - Eight rules is a short list. They are the QoreChain-specific mistakes the docs and workshops name. Sisir is not a
   general Solidity linter and not an audit.
-- QoreX does not sign EVM transactions yet. In the playground, opening the window works through QoreX's native lane,
-  and the `anchor` call is refused by the wallet with a plain message. The end-to-end test drives the flow with the
-  official QoreX test wallet and a fake chain. No test drives the real QoreX extension.
-- QoreX uses different accounts for the native and EVM lanes. A window opened from the native lane covers the native
-  account's address, and the page shows which address that is.
+- QoreX does not sign EVM transactions yet, so the playground anchors from QoreX's Native lane. That route ran on the
+  testnet with the official QoreX test wallet, which follows QoreX's published behaviour, and the end-to-end test
+  drives it in Chromium against a fake chain. No test drives the real QoreX extension.
+- QoreX uses different accounts for the Native and EVM lanes. The ledger records a Native anchor for the EVM form of
+  the Native account, and the page shows which address that is.
+- The Native anchor's gas limit is 1,000,000 (`anchor.nativeAnchorGas` in `config/app.json`), and the fee is the
+  whole limit: 0.15 testnet QOR. A first transaction from an account with no ML-DSA-87 key adds QoreX's own key
+  registration.
 - Testnet only. Nothing here is meant for mainnet.
 
 ## AI disclosure
@@ -236,5 +249,7 @@ Issues and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md). 
 Sisir ialah linter untuk kontrak Solidity di QoreChain. Ia menyemak lapan kesilapan pasca-kuantum dan jambatan
 Cross-VM sebelum anda deploy, dan setiap dapatan memaut ke dokumen rasmi. Cuba dalam pelayar, dalam Bahasa Melayu, di
 [sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Video demo selama satu minit (MP4, bahasa Inggeris)
-ada di [sisir.sasateguh.com/video/sisir.mp4](https://sisir.sasateguh.com/video/sisir.mp4). Dokumentasi lain dalam repositori ini dalam
+ada di [sisir.sasateguh.com/video/sisir.mp4](https://sisir.sasateguh.com/video/sisir.mp4). Panel lejar di laman itu menyauh
+laporan dari QoreX dengan satu transaksi Native bertandatangan hibrid (secp256k1 + ML-DSA-87) yang menjalankan
+`SisirLedger.anchor`, kerana QoreX belum menandatangani transaksi EVM. Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

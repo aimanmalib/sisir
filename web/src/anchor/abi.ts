@@ -31,6 +31,13 @@ export const sisirLedgerAbi = [
       },
     ],
   },
+  {
+    type: 'function',
+    name: 'isQuantumReady',
+    stateMutability: 'view',
+    inputs: [{ name: 'account', type: 'address' }],
+    outputs: [{ name: '', type: 'bool' }],
+  },
   { type: 'error', name: 'NotQuantumReady', inputs: [{ name: 'account', type: 'address' }] },
   { type: 'error', name: 'EmptyReportHash', inputs: [] },
 ] as const;

@@ -119,6 +119,10 @@
     "send": "Anchor this report",
     "sending": "Waiting for the transaction…",
     "anchored": "Anchored in block {block}.",
+    "nativeStep": "Anchor from QoreX",
+    "nativeHint": "One Native transaction runs SisirLedger.anchor with the two hashes and the findings count. QoreX signs it with your secp256k1 and ML-DSA-87 keys together, so no EVM window is needed. If the account has no ML-DSA-87 key on chain yet, QoreX registers it first, in a transaction of its own.",
+    "anchoredNoBlock": "Anchored.",
+    "nativeAccount": "The ledger records it for {account}, the EVM form of your QoreX account.",
     "tx": "Transaction {hash}",
     "shield": {
       "shielded": "present",
