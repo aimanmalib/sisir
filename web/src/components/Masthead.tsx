@@ -1,8 +1,9 @@
 import { languages } from '@sisir/rules';
 import { useI18n } from '../i18n/i18n.js';
-import { CombMark } from './icons.js';
+import { config } from '../config.js';
+import { CombMark, PlayIcon } from './icons.js';
 
-/** Name, what it does in one sentence, and the language switch. */
+/** Name, what it does in one sentence, the demo video, and the language switch. */
 export function Masthead() {
   const { lang, setLang, t } = useI18n();
   return (
@@ -11,7 +12,14 @@ export function Masthead() {
         <CombMark />
         <span className="masthead__name">Sisir</span>
       </div>
-      <p className="masthead__tagline">{t('header.tagline')}</p>
+      <p className="masthead__tagline">
+        {t('header.tagline')}{' '}
+        <a className="masthead__video" href={config.video.path} type="video/mp4">
+          <PlayIcon />
+          {t('header.video')}
+        </a>{' '}
+        <span className="masthead__note">({t('header.videoNote')})</span>
+      </p>
       <div className="langs" role="group" aria-label={t('header.language')}>
         {languages.map((code) => (
           <button

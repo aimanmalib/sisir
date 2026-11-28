@@ -31,6 +31,23 @@
   text-wrap: balance;
 }
 
+.masthead__video {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--manila);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.masthead__video svg {
+  fill: currentColor;
+}
+
+.masthead__note {
+  white-space: nowrap;
+}
+
 .langs,
 .segmented {
   display: inline-flex;

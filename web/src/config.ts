@@ -33,6 +33,8 @@ export interface AppConfig {
     nativeGasLimit: number;
     recentLimit: number;
   };
+  /** The demo video this site serves from a host folder (decision 0014). path is a same-origin route. */
+  video: { path: string; bytes: number; sha256: string; cacheSeconds: number };
 }
 
 /** Every value the playground may change without touching code. Read from config/app.json at build time. */

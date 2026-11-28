@@ -10,6 +10,8 @@ contract is a new deployment, listed here with its new address.
 
 - The playground serves the demo video at `/video/sisir.mp4` from a read-only host folder, with byte ranges and no
   compression. `deploy/deploy.sh` checks the file's size and SHA-256 first (decision 0014).
+- The playground masthead and footer link the demo video, in English and Bahasa Melayu. The README links it at the top,
+  in "The playground" and in the Malay section.
 
 ## [1.0.0] - 2026-11-23
 

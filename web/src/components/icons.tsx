@@ -37,6 +37,14 @@ export function ClearIcon() {
   );
 }
 
+export function PlayIcon() {
+  return (
+    <svg {...base} width={14} height={14}>
+      <path d="M6 4.5v11l9-5.5z" />
+    </svg>
+  );
+}
+
 export function LockIcon() {
   return (
     <svg {...base} width={16} height={16}>

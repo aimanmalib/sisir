@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/sisir/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/sisir/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/sisir/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2e6a3b" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-1e201e" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Quantum%20Pass-e6cc8a" alt="Category: Quantum Pass"></p>
 
 <p align="center"><b>A linter for QoreChain Solidity. It catches post-quantum mistakes before you deploy.</b> · <i>Linter untuk Solidity QoreChain. Ia menangkap kesilapan pasca-kuantum sebelum anda deploy.</i><br>
-<a href="https://sisir.sasateguh.com"><b>playground</b></a> · <a href="#try-it">try it</a> · <a href="#the-eight-rules">the eight rules</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://sisir.sasateguh.com"><b>playground</b></a> · <a href="https://sisir.sasateguh.com/video/sisir.mp4">demo video</a> · <a href="#try-it">try it</a> · <a href="#the-eight-rules">the eight rules</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><img src="docs/images/terminal.gif" width="760" alt="A terminal runs Sisir on the first draft of the workshop 2 vault and gets two errors, S003 and S007, each with a fix and a link to the QoreChain docs. Then it runs Sisir on the fixed vault and gets no findings."></p>
@@ -119,7 +119,8 @@ file hashes on every run.
 
 [sisir.sasateguh.com](https://sisir.sasateguh.com) runs the same rule engine as the CLI, bundled for the browser. It
 opens on the workshop draft, with each finding tied to its line. You can load the fixed vault, edit the code, paste
-your own, or upload a file. It is in English and Bahasa Melayu.
+your own, or upload a file. It is in English and Bahasa Melayu. The one-minute
+[demo video](https://sisir.sasateguh.com/video/sisir.mp4) (MP4) walks through it, and the masthead links to it too.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="The Sisir playground on desktop: the workshop 2 draft vault on the left with two findings tied to lines 29 and 31, and the inspection register for S001 to S008 on the right"> <img src="docs/images/screenshot-mobile.png" width="180" alt="The same playground on an iPhone, with the summary of findings above the code"></p>
 
@@ -234,5 +235,6 @@ Issues and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md). 
 
 Sisir ialah linter untuk kontrak Solidity di QoreChain. Ia menyemak lapan kesilapan pasca-kuantum dan jambatan
 Cross-VM sebelum anda deploy, dan setiap dapatan memaut ke dokumen rasmi. Cuba dalam pelayar, dalam Bahasa Melayu, di
-[sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Dokumentasi lain dalam repositori ini dalam
+[sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Video demo selama satu minit (MP4, bahasa Inggeris)
+ada di [sisir.sasateguh.com/video/sisir.mp4](https://sisir.sasateguh.com/video/sisir.mp4). Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

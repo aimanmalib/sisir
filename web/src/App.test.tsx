@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { App } from "./App.js";
 import { I18nProvider } from "./i18n/i18n.js";
 import ms from "../locales/ms.json";
+import en from "../locales/en.json";
+import { config } from "./config.js";
 
 // These tests cover the inspector. The anchor dock (wallet and chain) is covered by the e2e suite in e2e/.
 vi.mock("./anchor/AnchorDock.js", () => ({ default: () => null }));
@@ -21,6 +23,17 @@ const tagIds = () => screen.queryAllByRole("button", { expanded: true }).concat(
   .sort();
 
 describe("playground", () => {
+  it("links the demo video from the masthead and the footer, in both languages", () => {
+    renderApp();
+    const links = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href") === config.video.path);
+    expect(config.video.path).toMatch(/^\/.+\.mp4$/);
+    expect(links()).toHaveLength(2);
+    for (const a of links()) expect(a.textContent).toContain(en.header.video);
+    fireEvent.click(screen.getByRole("button", { name: ms.lang.msName }));
+    expect(links()).toHaveLength(2);
+    for (const a of links()) expect(a.textContent).toContain(ms.header.video);
+  });
+
   it("preloads the workshop draft and tags S003 and S007 on their lines", () => {
     renderApp();
     expect(tagIds()).toEqual(["S003", "S007"]);

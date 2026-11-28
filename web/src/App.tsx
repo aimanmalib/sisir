@@ -127,6 +127,9 @@ export function App() {
         <p>{t('footer.complement')}</p>
         <p>{t('footer.credit')}</p>
         <nav className="colophon__links">
+          <a href={config.video.path} type="video/mp4">
+            {t('header.video')} ({t('header.videoNote')})
+          </a>
           <a href={config.links.rules}>{t('footer.rules')}</a>
           <a href={config.links.repo}>{t('footer.source')}</a>
           <span>{t('footer.license')}</span>
