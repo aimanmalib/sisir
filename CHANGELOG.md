@@ -6,6 +6,8 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-02
+
 ### Added
 
 - The panels fall back to the host's last good copy of the three on-chain lists when the public RPC read fails, and
@@ -166,7 +168,8 @@ contract is a new deployment, listed here with its new address.
 - The page head now names the share card: title, description, Open Graph and Twitter tags are filled at build time
   from `config/app.json` `site` and the default language's `meta` text. The image URL carries a hash of the card.
 
-[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.2
 [1.2.1]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.1
 [1.2.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.0
 [1.1.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.1.0
