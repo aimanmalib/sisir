@@ -8,6 +8,7 @@ import { config } from '../config.js';
 import { appChainId } from '../wagmi.js';
 import { classifyAnchorError, type AnchorErrorKind } from './errors.js';
 import { sisirLedgerAbi } from './ledger.js';
+import { registerKeyFromNative, type KeySetupResult } from './keySetup.js';
 import { anchorFromNative, nativeSender } from './nativeAnchor.js';
 import { openWindowMessage } from './windowMessage.js';
 
@@ -48,6 +49,7 @@ export type StepState<T> =
 export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | null) {
   const [windowStep, setWindowStep] = useState<StepState<WindowReceipt>>({ status: 'idle' });
   const [anchorStep, setAnchorStep] = useState<StepState<AnchorReceipt>>({ status: 'idle' });
+  const [keyStep, setKeyStep] = useState<StepState<KeySetupResult>>({ status: 'idle' });
   const { writeContractAsync } = useWriteContract();
   const client = usePublicClient({ chainId: appChainId });
   const queries = useQueryClient();
@@ -120,6 +122,25 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
     }
   }, [client, digest, ledger, queries]);
 
+  /** "Register my key" (decision 0018): a 1 uqor send to the account itself, so QoreX registers its ML-DSA-87 key first. */
+  const registerKey = useCallback(async () => {
+    const native = nativeSender();
+    if (!native) return;
+    setKeyStep({ status: 'pending' });
+    try {
+      const out = await registerKeyFromNative(native);
+      if (out.code !== 0) {
+        setKeyStep({ status: 'error', kind: 'chainRefused', detail: `code ${out.code}, ${out.txHash}` });
+        return;
+      }
+      setKeyStep({ status: 'done', receipt: out });
+      // The anchor step asked for the key; it is ready to try again.
+      setAnchorStep((s) => (s.status === 'error' && s.kind === 'needKey' ? { status: 'idle' } : s));
+    } catch (error) {
+      setKeyStep({ status: 'error', kind: classifyAnchorError(error) });
+    }
+  }, []);
+
   const anchorEvm = useCallback(async () => {
     if (!ledger || !digest || !client) return;
     setAnchorStep({ status: 'pending' });
@@ -144,5 +165,5 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
     }
   }, [client, digest, ledger, queries, writeContractAsync]);
 
-  return { lane, windowStep, anchorStep, openWindow, anchor: lane === 'native' ? anchorNative : anchorEvm };
+  return { lane, windowStep, anchorStep, keyStep, openWindow, registerKey, anchor: lane === 'native' ? anchorNative : anchorEvm };
 }

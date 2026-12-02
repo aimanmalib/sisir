@@ -3,7 +3,8 @@
     "id": 9800,
     "name": "QoreChain testnet",
     "evmRpc": "https://evm-testnet.qore.host",
-    "nativeId": "qorechain-diana"
+    "nativeId": "qorechain-diana",
+    "explorerTx": "https://explore.qore.network/tx/{hash}?network=testnet"
   },
   "contracts": {
     "sisirLedger": "0xd457db8651842898ca63784dfc006b6d85dacc50",
@@ -53,6 +54,7 @@
     "nativeGasLimit": 400000,
     "nativeAnchorGas": 1000000,
     "nativeSealGas": 1200000,
+    "keySetup": { "_comment": "Register my key (decision 0018): a send of amount denom to the account itself, so QoreX registers its ML-DSA-87 key first. gas is the limit for that send.", "denom": "uqor", "amount": "1", "gas": 400000 },
     "recentLimit": 5
   },
   "cover": {

@@ -11,6 +11,16 @@ export function short(hex: string): string {
   return hex.length > 14 ? `${hex.slice(0, 8)}…${hex.slice(-6)}` : hex;
 }
 
+/** A transaction hash that opens the testnet explorer in a new tab. */
+export function TxLink({ hash }: { hash: string }) {
+  const { t } = useI18n();
+  return (
+    <a href={config.chain.explorerTx.replace('{hash}', hash)} target="_blank" rel="noopener noreferrer" title={hash}>
+      <code>{t('anchor.tx', { hash: short(hash) })}</code>
+    </a>
+  );
+}
+
 type CopyState = 'idle' | 'copied' | 'blocked';
 const COPY_TEXT: Record<CopyState, string> = { idle: 'anchor.copy', copied: 'anchor.copied', blocked: 'anchor.copyBlocked' };
 
@@ -89,10 +99,36 @@ function AnchorDone({ step }: { step: StepState<AnchorReceipt> }) {
       <p className="step__ok" role="status">
         {r.blockNumber !== null ? t('anchor.anchored', { block: r.blockNumber.toString() }) : t('anchor.anchoredNoBlock')}{' '}
         {r.shield ? `${t('anchor.shieldLabel', { state: t(`anchor.shield.${r.shield}`) })} ` : null}
-        <code title={r.txHash}>{t('anchor.tx', { hash: short(r.txHash) })}</code>
+        <TxLink hash={r.txHash} />
       </p>
       {r.account ? <p className="step__aside">{t('anchor.nativeAccount', { account: short(r.account) })}</p> : null}
     </>
+  );
+}
+
+/**
+ * "Register my key" (decision 0018): shown once the anchor step finds the account has no ML-DSA-87 key on chain, and
+ * kept with its receipt after the send so the next click on Anchor has a reason to work.
+ */
+function KeySetup({ anchorStep, keyStep, onRegister }: { anchorStep: StepState<AnchorReceipt>; keyStep: StepState<{ txHash: string }>; onRegister: () => Promise<void> }) {
+  const { t } = useI18n();
+  const asked = anchorStep.status === 'error' && anchorStep.kind === 'needKey';
+  if (!asked && keyStep.status === 'idle') return null;
+  const k = config.anchor.keySetup;
+  return (
+    <div className="keysetup">
+      <p className="step__hint">{t('anchor.keyHint', { amount: k.amount, denom: k.denom })}</p>
+      {keyStep.status === 'done' ? (
+        <p className="step__ok" role="status">
+          {t('anchor.keyDone')} <TxLink hash={keyStep.receipt.txHash} />
+        </p>
+      ) : (
+        <button type="button" className="btn btn--primary" onClick={() => void onRegister()} disabled={keyStep.status === 'pending'}>
+          {keyStep.status === 'pending' ? t('anchor.sending') : t('anchor.registerKey')}
+        </button>
+      )}
+      <StepError step={keyStep} />
+    </div>
   );
 }
 
@@ -100,7 +136,7 @@ function AnchorDone({ step }: { step: StepState<AnchorReceipt> }) {
 export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProps & { ledger: `0x${string}` | null }) {
   const { t } = useI18n();
   const { isConnected, chainId, address } = useAccount();
-  const { lane, windowStep, anchorStep, openWindow, anchor } = useAnchor(digest, ledger);
+  const { lane, windowStep, anchorStep, keyStep, openWindow, registerKey, anchor } = useAnchor(digest, ledger);
   const onChain = isConnected && chainId === config.chain.id;
   const live = ledger !== null && digest !== null;
   const windowDone = windowStep.status === 'done';
@@ -156,9 +192,10 @@ export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProp
         </Step>
         {lane === 'native' ? (
           <Step n={2} title={t('anchor.nativeStep')} hint={t('anchor.nativeHint')} state={anchorStep.status === 'done' ? 'done' : onChain ? 'now' : 'todo'}>
-            <AnchorButton step={anchorStep} enabled={live && onChain} onClick={anchor} />
+            <AnchorButton step={anchorStep} enabled={live && onChain && !(anchorStep.status === 'error' && anchorStep.kind === 'needKey')} onClick={anchor} />
             <AnchorDone step={anchorStep} />
             <StepError step={anchorStep} />
+            <KeySetup anchorStep={anchorStep} keyStep={keyStep} onRegister={registerKey} />
           </Step>
         ) : (
           <>
@@ -175,7 +212,7 @@ export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProp
                 <p className="step__ok" role="status">
                   {t('anchor.windowOpen', { account: short(windowStep.receipt.account) })}{' '}
                   {t('anchor.shieldLabel', { state: t(`anchor.shield.${windowStep.receipt.shield}`) })}{' '}
-                  <code title={windowStep.receipt.txHash}>{t('anchor.tx', { hash: short(windowStep.receipt.txHash) })}</code>
+                  <TxLink hash={windowStep.receipt.txHash} />
                 </p>
               ) : null}
               {windowStep.status === 'done' && address && windowStep.receipt.account.toLowerCase() !== address.toLowerCase() ? (

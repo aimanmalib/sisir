@@ -29,3 +29,12 @@ describe('the Native anchor call built in the page', () => {
     expect(Buffer.from(ours.value).equals(Buffer.from(registry.encode(sdk as never)))).toBe(true);
   });
 });
+
+describe('the Register my key send built in the page (decision 0018)', () => {
+  it("encodes a 1 uqor send to the account itself as the SDK's MsgSend", async () => {
+    const { selfSendMessage, MSG_SEND_TYPE_URL } = await import('../../../web/src/anchor/selfSend.js');
+    const ours = selfSendMessage(SENDER, 'uqor', '1');
+    const sdk = { typeUrl: MSG_SEND_TYPE_URL, value: { fromAddress: SENDER, toAddress: SENDER, amount: [{ denom: 'uqor', amount: '1' }] } };
+    expect(Buffer.from(ours.value).toString('hex')).toBe(Buffer.from(registry.encode(sdk as never)).toString('hex'));
+  });
+});

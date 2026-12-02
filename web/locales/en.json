@@ -121,8 +121,11 @@
     "sending": "Waiting for the transaction…",
     "anchored": "Anchored in block {block}.",
     "nativeStep": "Anchor from QoreX",
-    "nativeHint": "One Native transaction runs SisirLedger.anchor with the two hashes and the findings count. QoreX signs it with your secp256k1 and ML-DSA-87 keys together, so no EVM window is needed. If the account has no ML-DSA-87 key on chain yet, QoreX registers it first, in a transaction of its own.",
+    "nativeHint": "One Native transaction runs SisirLedger.anchor with the two hashes and the findings count. QoreX signs it with your secp256k1 and ML-DSA-87 keys together, so no EVM window is needed. If the account has no ML-DSA-87 key on chain yet, the page asks you to register it first.",
     "anchoredNoBlock": "Anchored.",
+    "registerKey": "Register my key",
+    "keyHint": "First, one small transaction to yourself ({amount} {denom} plus the fee). QoreX registers your ML-DSA-87 key on chain just before it. Then anchor again. Sending any amount from inside QoreX does the same.",
+    "keyDone": "Your ML-DSA-87 key is registered. Anchor the report again.",
     "nativeAccount": "The ledger records it for {account}, the EVM form of your QoreX account.",
     "tx": "Transaction {hash}",
     "shield": {
@@ -140,6 +143,9 @@
       "exhausted": "The window is used up. Open a new one in step 2.",
       "notReady": "The ledger refused: this account's post-quantum key is not registered with proof of possession.",
       "chainRefused": "The chain refused the transaction ({detail}).",
+      "needKey": "This QoreX account has no ML-DSA-87 key on chain yet, so the ledger would refuse the anchor. Nothing was sent.",
+      "reverted": "QoreX could not run the call and sent nothing. Usually the account has no ML-DSA-87 key on chain yet: send any amount from inside QoreX, then try again.",
+      "unfunded": "This account has no testnet QOR for the fee yet. Claim some from the faucet in QoreX, then try again.",
       "failed": "Something went wrong and nothing was anchored. Try again."
     },
     "recent": "Recent anchors",
@@ -176,7 +182,7 @@
       "rejected": "You declined in the wallet. Nothing was sent.",
       "notInstalled": "QoreX is not in this browser. Install it from qorechain.io/qorex, then reload this page.",
       "cannotSign": "This QoreX build cannot sign messages yet (signArbitrary). Update QoreX, or use Anchor from QoreX above.",
-      "noKey": "This account has no registered ML-DSA-87 key with a proof of possession yet. Anchor once from QoreX above: QoreX registers the key first.",
+      "noKey": "This account has no registered ML-DSA-87 key with a proof of possession yet. Use \"Register my key\" in the anchor panel above, or send any amount from inside QoreX.",
       "badSignature": "SisirSealV2 refused the signature: pqcVerify did not accept it for this account, report and nonce. Nothing was sent.",
       "chainRefused": "The chain refused the transaction ({detail}).",
       "failed": "Something went wrong and nothing was sealed. Try again."

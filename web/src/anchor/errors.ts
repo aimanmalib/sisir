@@ -1,5 +1,6 @@
 import { classifyEvmWindowRejection } from '@qorechain/evm/window';
 import { isQorexIntegrationError, isQorexUnsupportedMethodError } from '@qorechain/qorex-types';
+import { KeyMissingError } from './keySetup.js';
 
 /** Why a step failed, as the panel explains it. Each kind has a line in web/locales under `anchor.error`. */
 export type AnchorErrorKind =
@@ -10,6 +11,9 @@ export type AnchorErrorKind =
   | 'noWindow'
   | 'exhausted'
   | 'notReady'
+  | 'needKey'
+  | 'reverted'
+  | 'unfunded'
   | 'chainRefused'
   | 'failed';
 
@@ -34,6 +38,7 @@ function text(e: unknown): string {
 export function classifyAnchorError(error: unknown): AnchorErrorKind {
   const all = chain(error);
   for (const e of all) {
+    if (e instanceof KeyMissingError) return 'needKey';
     const code = (e as { code?: unknown }).code;
     if (code === 4001 || code === 'ACTION_REJECTED' || /user rejected|rejected by the user|request rejected|signature rejected/i.test(text(e))) {
       return 'rejected';
@@ -48,5 +53,8 @@ export function classifyAnchorError(error: unknown): AnchorErrorKind {
   if (window === 'no-window') return 'noWindow';
   if (window === 'exhausted') return 'exhausted';
   if (/not yet supported/i.test(joined)) return 'unsupported';
+  // QoreX 0.4.6 for a call it could not simulate, such as one from an account with no ML-DSA-87 key yet (decision 0018).
+  if (/crossvm \d+\b[\s\S]*execution reverted|EVM contract execution failed/i.test(joined)) return 'reverted';
+  if (/insufficient funds|account \S+ not found|does not exist on chain/i.test(joined)) return 'unfunded';
   return 'failed';
 }

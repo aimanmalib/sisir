@@ -1,6 +1,6 @@
 # 0015. The playground anchors through the Native lane
 
-- Status: accepted
+- Status: accepted; the key point is changed by [0018](0018-register-the-key-before-the-first-anchor.md)
 - Date: 2026-11-28
 - Changes the last step of [0006](0006-anchor-flow.md)
 

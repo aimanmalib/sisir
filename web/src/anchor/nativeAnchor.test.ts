@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { config } from '../config.js';
 import { anchorCallMessage, CROSS_VM_CALL_TYPE_URL } from './anchorCall.js';
 import { sisirLedgerAbi } from './ledger.js';
+import { KeyMissingError, MSG_SEND_TYPE_URL, registerKeyFromNative, selfSendMessage } from './keySetup.js';
 import { anchorFromNative } from './nativeAnchor.js';
 
 const SENDER = toQorAddress('0x0102030405060708090a0b0c0d0e0f1011121314');
@@ -96,12 +97,12 @@ describe('anchorFromNative', () => {
     expect(out).toEqual({ txHash: 'AB12', code: 0, height: 77, shield: 'shielded', account });
   });
 
-  it('skips the simulation for an account with no key yet: QoreX registers the key before it sends', async () => {
+  it('stops before the wallet for an account with no key yet: QoreX 0.4.6 would only revert the call', async () => {
     const { native, signAndBroadcast } = wallet();
     const client = chain(false);
-    await anchorFromNative(native, client as never, LEDGER, DIGEST);
+    await expect(anchorFromNative(native, client as never, LEDGER, DIGEST)).rejects.toBeInstanceOf(KeyMissingError);
     expect(client.simulateContract).not.toHaveBeenCalled();
-    expect(signAndBroadcast).toHaveBeenCalledTimes(1);
+    expect(signAndBroadcast).not.toHaveBeenCalled();
   });
 
   it('asks the wallet nothing when the ledger would refuse', async () => {
@@ -110,5 +111,33 @@ describe('anchorFromNative', () => {
     client.simulateContract.mockRejectedValueOnce(new Error('reverted: EmptyReportHash()'));
     await expect(anchorFromNative(native, client as never, LEDGER, DIGEST)).rejects.toThrow(/EmptyReportHash/);
     expect(signAndBroadcast).not.toHaveBeenCalled();
+  });
+});
+
+describe('Register my key (decision 0018)', () => {
+  it('is one bank send of the configured amount from the account to itself', () => {
+    const msg = selfSendMessage(SENDER, 'uqor', '1');
+    expect(msg.typeUrl).toBe(MSG_SEND_TYPE_URL);
+    const f = fields(msg.value);
+    expect(text(f.get(1))).toBe(SENDER);
+    expect(text(f.get(2))).toBe(SENDER);
+    const coin = fields(f.get(3)!);
+    expect(text(coin.get(1))).toBe('uqor');
+    expect(text(coin.get(2))).toBe('1');
+  });
+
+  it('refuses an address or amount it cannot send', () => {
+    expect(() => selfSendMessage('0xabc', 'uqor', '1')).toThrow(/QoreChain account/);
+    expect(() => selfSendMessage(SENDER, 'uqor', '0')).toThrow(/positive amount/);
+  });
+
+  it('asks QoreX to sign the send with the configured gas and reports the account', async () => {
+    const { native, signAndBroadcast } = wallet();
+    const out = await registerKeyFromNative(native);
+    const req = (signAndBroadcast.mock.calls[0] as unknown as [{ chainId: string; gasLimit: number; messages: { typeUrl: string }[] }])[0];
+    expect(req.chainId).toBe(config.chain.nativeId);
+    expect(req.gasLimit).toBe(config.anchor.keySetup.gas);
+    expect(req.messages.map((m) => m.typeUrl)).toEqual([MSG_SEND_TYPE_URL]);
+    expect(out).toEqual({ txHash: 'AB12', code: 0, height: 77, shield: 'shielded', account: toEvmAddress(SENDER) });
   });
 });

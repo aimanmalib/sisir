@@ -56,10 +56,20 @@ async function anchorsThroughNative(page: Page, profile: Profile) {
   const reportHash = await ledger.locator("code").first().getAttribute("title");
   await expect(ledger.getByRole("button", { name: "Open window in QoreX" })).toHaveCount(0);
 
+  // A fresh QoreX account has no ML-DSA-87 key: the page stops before the wallet and offers the key step (decision 0018).
+  await ledger.getByRole("button", { name: "Anchor this report" }).click();
+  await expect(ledger.getByRole("alert")).toContainText("no ML-DSA-87 key on chain yet");
+  expect(chain.nativeTxs).toHaveLength(0);
+  await ledger.getByRole("button", { name: "Register my key" }).click();
+  await expect(ledger.getByText(/^Your ML-DSA-87 key is registered\./)).toBeVisible();
+  expect(chain.nativeTxs.some((tx) => contains(tx, "/cosmos.bank.v1beta1.MsgSend"))).toBe(true);
+  expect(chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL))).toHaveLength(0);
+
   await ledger.getByRole("button", { name: "Anchor this report" }).click();
   await expect(ledger.getByText(/^Anchored in block \d+\./)).toBeVisible();
   await expect(ledger.getByText("ML-DSA-87 layer: present", { exact: false })).toBeVisible();
   await expect(ledger.getByText(/^The ledger records it for 0x/)).toBeVisible();
+  await expect(ledger.getByRole("link", { name: /^Transaction / }).last()).toHaveAttribute("href", /^https:\/\/explore\.qore\.network\/tx\/.+\?network=testnet$/);
 
   const crossVm = chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL));
   expect(crossVm).toHaveLength(1);
@@ -124,9 +134,13 @@ test("declining in the wallet sends nothing and says so", async ({ page }) => {
   await page.evaluate(() => (window as unknown as { __qorexMock: { approveNext(): void } }).__qorexMock.approveNext());
   await expect(ledger.getByRole("button", { name: /^Connected: / })).toBeVisible();
 
+  // A fresh account is first sent to the key step (decision 0018); declining that send sends nothing.
   await ledger.getByRole("button", { name: "Anchor this report" }).click();
+  await expect(ledger.getByRole("alert")).toContainText("no ML-DSA-87 key on chain yet");
+  await ledger.getByRole("button", { name: "Register my key" }).click();
   await page.evaluate(() => (window as unknown as { __qorexMock: { rejectNext(): void } }).__qorexMock.rejectNext());
-  await expect(ledger.getByRole("alert")).toContainText("You declined in the wallet");
+  await expect(ledger.getByRole("alert").filter({ hasText: "You declined in the wallet" })).toBeVisible();
+  expect(chain.nativeTxs).toHaveLength(0);
   expect(chain.nativeTxs.filter((tx) => contains(tx, CROSS_VM_CALL_TYPE_URL))).toHaveLength(0);
   expect(chain.anchors).toHaveLength(0);
 });

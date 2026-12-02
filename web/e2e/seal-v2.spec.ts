@@ -15,7 +15,7 @@ async function open(page: Page, profile: "current" | "planned", init?: () => voi
   return chain;
 }
 
-/** Anchor once from QoreX: QoreX registers the account's ML-DSA-87 key first. `connected`: the seal button already connected it. */
+/** Register the key, then anchor once from QoreX (decision 0018). `connected`: the seal button already connected it. */
 async function anchorFirst(page: Page, connected = false) {
   const ledger = page.getByRole("region", { name: "Anchor this report" });
   if (!connected) {
@@ -23,6 +23,9 @@ async function anchorFirst(page: Page, connected = false) {
     await page.getByTestId("rk-wallet-option-qorex").click();
   }
   await expect(ledger.getByRole("button", { name: /^Connected: / })).toBeVisible();
+  await ledger.getByRole("button", { name: "Anchor this report" }).click();
+  await ledger.getByRole("button", { name: "Register my key" }).click();
+  await expect(ledger.getByText(/^Your ML-DSA-87 key is registered\./)).toBeVisible();
   await ledger.getByRole("button", { name: "Anchor this report" }).click();
   await expect(ledger.getByText(/^Anchored in block \d+\./)).toBeVisible();
 }

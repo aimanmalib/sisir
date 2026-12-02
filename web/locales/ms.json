@@ -121,8 +121,11 @@
     "sending": "Menunggu transaksi…",
     "anchored": "Disauhkan dalam blok {block}.",
     "nativeStep": "Sauh dari QoreX",
-    "nativeHint": "Satu transaksi Native menjalankan SisirLedger.anchor dengan dua cincangan dan bilangan dapatan. QoreX menandatanganinya dengan kunci secp256k1 dan ML-DSA-87 anda serentak, jadi EVM window tidak diperlukan. Jika akaun ini belum ada kunci ML-DSA-87 di rantai, QoreX mendaftarkannya dahulu dalam transaksinya sendiri.",
+    "nativeHint": "Satu transaksi Native menjalankan SisirLedger.anchor dengan dua cincangan dan bilangan dapatan. QoreX menandatanganinya dengan kunci secp256k1 dan ML-DSA-87 anda serentak, jadi EVM window tidak diperlukan. Jika akaun ini belum ada kunci ML-DSA-87 di rantai, halaman ini meminta anda mendaftarkannya dahulu.",
     "anchoredNoBlock": "Disauhkan.",
+    "registerKey": "Daftar kunci saya",
+    "keyHint": "Mula-mula, satu transaksi kecil kepada diri sendiri ({amount} {denom} campur yuran). QoreX mendaftarkan kunci ML-DSA-87 anda di rantai sejurus sebelumnya. Kemudian sauh sekali lagi. Menghantar apa-apa jumlah dari dalam QoreX pun sama.",
+    "keyDone": "Kunci ML-DSA-87 anda sudah berdaftar. Sauh laporan ini sekali lagi.",
     "nativeAccount": "Lejar merekodkannya untuk {account}, bentuk EVM akaun QoreX anda.",
     "tx": "Transaksi {hash}",
     "shield": {
@@ -140,6 +143,9 @@
       "exhausted": "Window sudah habis dipakai. Buka yang baharu di langkah 2.",
       "notReady": "Lejar menolak: kunci pasca-kuantum akaun ini belum berdaftar dengan bukti pemilikan.",
       "chainRefused": "Rantai menolak transaksi ({detail}).",
+      "needKey": "Akaun QoreX ini belum ada kunci ML-DSA-87 di rantai, jadi lejar akan menolak sauh ini. Tiada apa dihantar.",
+      "reverted": "QoreX tidak dapat menjalankan panggilan ini dan tiada apa dihantar. Biasanya akaun belum ada kunci ML-DSA-87 di rantai: hantar apa-apa jumlah dari dalam QoreX, kemudian cuba lagi.",
+      "unfunded": "Akaun ini belum ada QOR testnet untuk yuran. Tuntut dari faucet dalam QoreX, kemudian cuba lagi.",
       "failed": "Ada yang tidak kena dan tiada apa disauhkan. Cuba lagi."
     },
     "recent": "Sauh terkini",
@@ -176,7 +182,7 @@
       "rejected": "Anda menolak dalam dompet. Tiada apa-apa dihantar.",
       "notInstalled": "QoreX tiada dalam pelayar ini. Pasang dari qorechain.io/qorex, kemudian muat semula halaman ini.",
       "cannotSign": "Binaan QoreX ini belum boleh menandatangani mesej (signArbitrary). Kemas kini QoreX, atau guna Sauh dari QoreX di atas.",
-      "noKey": "Akaun ini belum ada kunci ML-DSA-87 berdaftar dengan bukti pemilikan. Sauh sekali dari QoreX di atas: QoreX mendaftarkan kunci dahulu.",
+      "noKey": "Akaun ini belum ada kunci ML-DSA-87 berdaftar dengan bukti pemilikan. Guna \"Daftar kunci saya\" dalam panel sauh di atas, atau hantar apa-apa jumlah dari dalam QoreX.",
       "badSignature": "SisirSealV2 menolak tandatangan: pqcVerify tidak menerimanya untuk akaun, laporan dan nonce ini. Tiada apa-apa dihantar.",
       "chainRefused": "Rantaian menolak transaksi ({detail}).",
       "failed": "Ada yang tidak kena dan tiada apa-apa dimeterai. Cuba lagi."

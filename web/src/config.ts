@@ -7,7 +7,8 @@ export interface Sample {
 }
 
 export interface AppConfig {
-  chain: { id: number; name: string; evmRpc: string; nativeId: string };
+  /** explorerTx: a transaction page, `{hash}` replaced; it must name the testnet or the explorer opens mainnet. */
+  chain: { id: number; name: string; evmRpc: string; nativeId: string; explorerTx: string };
   /** Deployed contracts; an empty string until deployed. sisirSeal: decision 0016; sisirSealV2: decision 0017. */
   contracts: { sisirLedger: string; sisirSeal: string; sisirSealV2: string };
   links: { repo: string; rules: string };
@@ -36,6 +37,8 @@ export interface AppConfig {
     nativeAnchorGas: number;
     /** Gas for a signed seal, one `MsgCrossVMCall` into SisirSealV2.anchorSigned carrying the 4,627-byte signature (decision 0017). */
     nativeSealGas: number;
+    /** Register my key (decision 0018): a send of `amount` `denom` to the account itself, at `gas`. */
+    keySetup: { denom: string; amount: string; gas: number };
     recentLimit: number;
   };
   /** The demo video this site serves from a host folder (decision 0014). path is a same-origin route. */
