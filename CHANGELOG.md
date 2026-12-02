@@ -6,6 +6,14 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-02
+
+### Documentation
+
+- README: "Judges in 2 minutes" at the top (English and Malay) and a link to the 89-second demo video in the header.
+- Demo video, GIF and screenshots regenerated from 1.2.1 and the live site. The video's key step now says it is shown
+  with the QoreX test wallet.
+
 ### Changed
 
 - Dates on the page are in UTC and say so. The QoreSign list is now called "Signed with QoreSign (signArbitrary)": no
@@ -141,7 +149,8 @@ contract is a new deployment, listed here with its new address.
 - The page head now names the share card: title, description, Open Graph and Twitter tags are filled at build time
   from `config/app.json` `site` and the default language's `meta` text. The image URL carries a hash of the card.
 
-[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.1
 [1.2.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.0
 [1.1.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.0.0

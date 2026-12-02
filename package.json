@@ -1,6 +1,6 @@
 {
   "name": "sisir",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Post-quantum Solidity linter for QoreChain contracts.",
   "license": "Apache-2.0",
   "type": "module",
