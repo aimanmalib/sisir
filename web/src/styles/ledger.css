@@ -357,3 +357,13 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+
+/* Shown when the live read failed and the panel shows the host's last good copy (decision 0019). */
+.recent__saved {
+  max-width: 62ch;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--bench-raised);
+  color: var(--on-bench-soft);
+  font-size: var(--step--1);
+}

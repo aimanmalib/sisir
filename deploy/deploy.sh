@@ -10,10 +10,10 @@ cd "$(dirname "$0")"
 [ -r hos.env ] || { echo "deploy/hos.env missing (copy deploy/hos.env.example)"; exit 1; }
 # shellcheck disable=SC1091
 . ./hos.env
-: "${SISIR_DOMAIN:?}" "${SISIR_NETWORK:?}" "${SISIR_VIDEO_DIR:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}"
+: "${SISIR_DOMAIN:?}" "${SISIR_NETWORK:?}" "${SISIR_VIDEO_DIR:?}" "${SISIR_DATA_DIR:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}"
 BUILD_CMD=${BUILD_CMD:-docker build}
 MIN_FREE_GB=${MIN_FREE_GB:-20}
-export SISIR_NETWORK SISIR_VIDEO_DIR
+export SISIR_NETWORK SISIR_VIDEO_DIR SISIR_DATA_DIR
 DC="docker compose -f compose.yaml"
 URL="https://$SISIR_DOMAIN"
 HOLDER=sisir-undo

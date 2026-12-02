@@ -6,19 +6,22 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Added
+
+- The panels fall back to the host's last good copy of the three on-chain lists when the public RPC read fails, and
+  say when it was saved. `deploy/uptime.sh` writes the copy every 15 minutes and alerts once when the chain read fails
+  (decision 0019).
+- Evidence of a fresh account in the real QoreX extension (0.4.6) running the whole page on the testnet: QoreX's key
+  registration `68B9034D…`, "Register my key" `DAD4C52A…`, the anchor `AD459E99…` and a QoreSign seal accepted by
+  SisirSealV2 `21C47581…` (`evidence/qorex-real.json`, `evidence/seal-v2.json`). The README, decisions 0017 and 0018
+  and the key step's text now state this as measured.
+
 ### Changed
 
 - S003 no longer reports a call that reads only the key bytes when the same function has already checked
   `registered` and `possessionProven` for the same account (its own call, or a same-file helper that reverts or
   whose answer is required). A check of another account, or one in another transaction, still counts as missing; why
   is in `docs/rules.md`. Four new fixtures; the workshop draft still gives S003 on line 29 and S007 on line 31.
-
-### Added
-
-- Evidence of a fresh account in the real QoreX extension (0.4.6) running the whole page on the testnet: QoreX's key
-  registration `68B9034D…`, "Register my key" `DAD4C52A…`, the anchor `AD459E99…` and a QoreSign seal accepted by
-  SisirSealV2 `21C47581…` (`evidence/qorex-real.json`, `evidence/seal-v2.json`). The README, decisions 0017 and 0018
-  and the key step's text now state this as measured.
 
 ## [1.2.1] - 2026-12-02
 

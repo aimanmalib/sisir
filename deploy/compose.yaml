@@ -13,6 +13,8 @@ services:
     volumes:
       # The demo video (decision 0014): a host folder, read-only, outside the image.
       - ${SISIR_VIDEO_DIR:?set SISIR_VIDEO_DIR in deploy/hos.env}:/srv/video:ro
+      # The last good copy of the on-chain lists (decision 0019), written by deploy/uptime.sh. Read-only here.
+      - ${SISIR_DATA_DIR:?set SISIR_DATA_DIR in deploy/hos.env}:/srv/data:ro
     cpus: 0.25
     mem_limit: 64m
     networks: [proxy]

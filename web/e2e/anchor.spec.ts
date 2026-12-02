@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createQorexMock } from "@qorechain/qorex-wallet-mock";
 import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
+import { toJson } from "../src/anchor/snapshot.js";
 import { E2E_LEDGER, E2E_SEALS, installFakeChain } from "./fake-chain.js";
 
 type Profile = "current" | "planned";
@@ -187,4 +188,21 @@ test.describe("on a 320 px window with a desktop browser", () => {
     expect(accountFit.right, "account dialog right edge").toBeLessThanOrEqual(320);
     expect(accountFit.overflow).toBe(0);
   });
+});
+
+/** Decision 0019: with the public RPC down, the panels show the host's last good copy with its time, not an error. */
+test("with the RPC down the panels show the last saved copy and its time", async ({ page }) => {
+  await installFakeChain(page);
+  await page.route("https://evm-testnet.qore.host/**", (route) => route.fulfill({ status: 503, body: "down" }));
+  const anchor = { account: "0x35D2B041f578b6A627681e2dbc911405aB47d503", reportHash: `0x${"ab".repeat(32)}`, sourceHash: `0x${"cd".repeat(32)}`, findings: 2, blockNumber: 10607876n, timestamp: 1763891820n };
+  const seal = { ...anchor, nonce: 0n };
+  const body = toJson({ at: "2026-12-02T17:00:00.000Z", lists: { ledger: [anchor], seal: [seal], sealV2: [seal] } });
+  await page.route("**/data/chain.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body }));
+  await page.goto("/?lang=en");
+  const recent = page.getByRole("region", { name: "Recent anchors" });
+  await expect(recent.getByText(/^The live chain read failed just now\. This is the copy saved at .*2026, 17:00 UTC\.$/)).toBeVisible({ timeout: 45_000 });
+  await expect(recent.locator("code").first()).toHaveAttribute("title", anchor.reportHash);
+  await expect(recent.getByText("I could not read the ledger just now.")).toHaveCount(0);
+  const signed = page.getByRole("region", { name: "Signed with QoreSign (signArbitrary)" });
+  await expect(signed.locator("code.recent__hash").first()).toHaveAttribute("title", anchor.reportHash);
 });

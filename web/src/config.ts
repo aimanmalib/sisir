@@ -40,6 +40,8 @@ export interface AppConfig {
     /** Register my key (decision 0018): a send of `amount` `denom` to the account itself, at `gas`. */
     keySetup: { denom: string; amount: string; gas: number };
     recentLimit: number;
+    /** Last good copy of the three lists, served by the site (decision 0019). */
+    snapshot: { path: string };
   };
   /** The demo video this site serves from a host folder (decision 0014). path is a same-origin route. */
   video: { path: string; bytes: number; sha256: string; cacheSeconds: number };

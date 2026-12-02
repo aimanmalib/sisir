@@ -128,14 +128,14 @@ describe('deploy/uptime.sh: two failures in a row send one alert, recovery sends
   afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
 
   // Async on purpose: a synchronous spawn would block the event loop and the test server could not answer.
-  const run = async () => {
+  const run = async (snapshot = 'true') => {
     const notify = join(dir, 'alert');
     if (!existsSync(notify)) {
       writeFileSync(notify, `#!/bin/sh\nprintf '%s|%s\\n' "$2" "$1" >> "${join(dir, 'sent')}"\n`);
       chmodSync(notify, 0o755);
     }
     const child = spawn('bash', [join(root, 'deploy/uptime.sh')], {
-      env: { PATH: process.env.PATH ?? '/usr/bin:/bin', UPTIME_URL: url, UPTIME_STATE: join(dir, 'state'), UPTIME_NOTIFY: notify },
+      env: { PATH: process.env.PATH ?? '/usr/bin:/bin', UPTIME_URL: url, UPTIME_STATE: join(dir, 'state'), UPTIME_NOTIFY: notify, UPTIME_SNAPSHOT: snapshot },
       stdio: 'ignore',
     });
     const code = await new Promise<number | null>((resolve) => child.on('close', resolve));
@@ -157,5 +157,16 @@ describe('deploy/uptime.sh: two failures in a row send one alert, recovery sends
     await run();
     expect(sent()).toHaveLength(2);
     expect(sent()[1]).toMatch(/^info\|Sisir playground .* is back/);
+  });
+
+  it('counts a failed chain read as a failed check and says the panels show the saved copy (decision 0019)', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'sisir-uptime-'));
+    up = true;
+    await run('false');
+    await run('false');
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]).toMatch(/^warn\|.* chain-read=failed .*the panels show the last saved copy/);
+    await run('true');
+    expect(sent()[1]).toMatch(/^info\|.* is back/);
   });
 });

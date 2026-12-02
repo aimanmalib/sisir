@@ -152,6 +152,7 @@
     "recent": "Recent anchors",
     "recentEmpty": "No anchors yet.",
     "recentError": "I could not read the ledger just now.",
+    "saved": "The live chain read failed just now. This is the copy saved at {at}.",
     "recentLoading": "Reading the ledger…",
     "col": {
       "account": "Account",

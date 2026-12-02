@@ -171,6 +171,8 @@ yet, so the page sends the anchor as one hybrid-signed Native transaction: a `Ms
 `SisirLedger.anchor(reportHash, sourceHash, findings)`, with no EVM window
 ([decision 0015](docs/decisions/0015-anchor-through-the-native-lane.md)). A wallet without that Native capability gets
 the older path: a hybrid-signed `MsgOpenEVMWindow`, then the EVM call.
+If the public RPC is down, the panels show the copy the host saved within the last 15 minutes, with its time
+([decision 0019](docs/decisions/0019-last-good-copy-of-the-chain-lists.md)).
 The report hash leaves out the message text, so the English and Malay reports give the same hash, and the CLI computes
 it the same way ([`src/report/hash.ts`](src/report/hash.ts)). Recent anchors are read from the public EVM RPC, with no
 wallet needed. [`docs/decisions/0006-anchor-flow.md`](docs/decisions/0006-anchor-flow.md) has the details.
@@ -277,9 +279,9 @@ message in the panel, and anchoring is unaffected. The playground lists these se
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 180 | every rule on its fixtures (a key read after a check in the same function, wrappers that hand the key status or the message to a caller included), the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
+| CLI and rules (vitest) | 181 | every rule on its fixtures (a key read after a check in the same function, wrappers that hand the key status or the message to a caller included), the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the health watch and its chain read, the GitHub About box and release notes |
 | Playground (vitest) | 48 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes, the key step for a fresh QoreX account, the real QoreX revert text, the sign-and-seal flow |
-| Playground end to end (Playwright) | 13 | the ledger band with no QoreX installed (main route shown, in both languages), sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the key step then the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
+| Playground end to end (Playwright) | 14 | the panels with the RPC down (last saved copy shown with its time), the ledger band with no QoreX installed (main route shown, in both languages), sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the key step then the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
 | SisirSealV2 (Foundry) | 28 | the official QoreSign message vectors, a signed report, replayed, forged, unprefixed and v1 signatures, another key, account, deployment, EVM chain or Native chain id, keys without proof, inactive precompiles, and fuzzed signatures and hex data |
 | SisirSeal (Foundry) | 30 | a signed report, forged and replayed signatures, a signature for another report, account, contract or chain, keys without proof, of another algorithm or length, inactive precompiles, and fuzzed signatures, hashes and lengths |

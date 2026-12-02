@@ -55,7 +55,8 @@
     "nativeAnchorGas": 1000000,
     "nativeSealGas": 1200000,
     "keySetup": { "_comment": "Register my key (decision 0018): a send of amount denom to the account itself, so QoreX registers its ML-DSA-87 key first. gas is the limit for that send.", "denom": "uqor", "amount": "1", "gas": 400000 },
-    "recentLimit": 5
+    "recentLimit": 5,
+    "snapshot": { "_comment": "Last good copy of the three lists (decision 0019): written by deploy/pantau.sh every 15 min only when the chain read succeeds, served at path, shown when the live RPC read fails.", "path": "/data/chain.json" }
   },
   "cover": {
     "file": "brand/sisir-cover.png",

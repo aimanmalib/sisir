@@ -152,6 +152,7 @@
     "recent": "Sauh terkini",
     "recentEmpty": "Belum ada sauh.",
     "recentError": "Saya tidak dapat membaca lejar sekarang.",
+    "saved": "Bacaan rantaian langsung gagal sebentar tadi. Ini salinan yang disimpan pada {at}.",
     "recentLoading": "Membaca lejar…",
     "col": {
       "account": "Akaun",

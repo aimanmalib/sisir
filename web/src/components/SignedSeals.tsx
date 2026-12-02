@@ -1,7 +1,4 @@
-import { useReadContract } from 'wagmi';
-import { sisirSealAbi } from '../anchor/ledger.js';
-import { config } from '../config.js';
-import { appChainId } from '../wagmi.js';
+import { useSealList } from '../anchor/useChainList.js';
 import { useI18n } from '../i18n/i18n.js';
 import { short } from './AnchorPanel.js';
 
@@ -15,21 +12,14 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
   // SisirSealV2 (decision 0017) keeps the same records; only the title and the signed message differ.
   const head = version === 'v2' ? 'seal2' : 'seal';
   const titleId = `seal-title-${version}`;
-  const { data, isPending, isError } = useReadContract({
-    address: seal ?? undefined,
-    abi: sisirSealAbi,
-    functionName: 'latest',
-    args: [BigInt(config.anchor.recentLimit)],
-    chainId: appChainId,
-    query: { enabled: seal !== null },
-  });
+  const { data, isPending, isError, savedAt } = useSealList(seal, version === 'v2' ? 'sealV2' : 'seal');
   if (seal === null) return null;
   const date = new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
   let body;
   if (isError) body = <p className="recent__note">{t('seal.error')}</p>;
   else if (isPending) body = <p className="recent__note">{t('seal.loading')}</p>;
-  else if (data.length === 0) body = <p className="recent__note">{t('seal.empty')}</p>;
+  else if (!data || data.length === 0) body = <p className="recent__note">{t('seal.empty')}</p>;
   else
     body = (
       <ol className="recent__list">
@@ -72,6 +62,7 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
           {short(seal)}
         </code>
       </p>
+      {savedAt ? <p className="recent__saved">{t('anchor.saved', { at: `${date.format(new Date(savedAt))} UTC` })}</p> : null}
       {body}
     </section>
   );
