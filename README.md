@@ -173,15 +173,50 @@ account. The wallet registered the account's ML-DSA-87 key in its own transactio
 account `0x672645194b16947e7a117efca4978d26b4df7767`. It used 447,052 gas; the first try at 400,000 ran out of gas
 and anchored nothing. Both are in [`evidence/wallet-native.json`](evidence/wallet-native.json).
 
+## SisirSeal: reports signed with ML-DSA-87, checked on chain
+
+[`contracts/src/SisirSeal.sol`](contracts/src/SisirSeal.sol) sits next to the ledger, which is unchanged. Its
+`anchorSigned(reportHash, sourceHash, findings, signature)` records a report only when the contract itself checks
+two things:
+
+1. `pqcKeyStatus` says the sender's key is registered, is ML-DSA-87, is 2,592 bytes and has a proof of possession;
+2. `pqcVerify` accepts the 4,627-byte signature over `sealMessage`: the tag `SisirSeal:anchor:v1`, `block.chainid`, the
+   contract address, the sender, the sender's nonce, and the report hash, source hash and number of findings.
+
+The nonce moves on every seal, so each signature works once. The message carries the chain, the contract and a
+counter, which is what Sisir's own rule S007 asks for, and Sisir reports no findings on the contract. A test removes
+one check at a time (the nonce, the chain id, the `pqcVerify` answer, `possessionProven`) and the matching rule
+then reports ([`test/own-contracts.test.ts`](test/own-contracts.test.ts)).
+
+`npm run native -- seal` in `scripts/testnet` signs the report with the project account's ML-DSA-87 key, which it
+derives from a phrase file outside the repository, and checks the bytes it signs against the contract's
+`sealMessage` first. On the testnet:
+
+| What | Value |
+|---|---|
+| SisirSeal | `0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`, block 11142819, tx `0xfb4bdb95…c12432` |
+| Seal 0 | `fixtures/workshop`, the workshop 2 vault in draft and fixed form (2 files, 2 findings), nonce 0, block 11142831, tx `0x19e9c32c…d9ce1b` |
+| Seal 1 | `fixtures/workshop/QDayVault_v1_fixed.sol` (0 findings), nonce 1, block 11142849, tx `0x466fdbf7…3115a6` |
+| Refused: forged | the signature with one byte changed: `BadSignature` |
+| Refused: no key | the keyless account signing with its own unregistered key: `NotQuantumReady` |
+| Refused: replay | the accepted signature sent again after the nonce moved: `BadSignature` |
+
+The refusals are `eth_call`s answered by the deployed contract and the real precompiles, before and after each seal.
+The runtime code on chain hashes to `0x51bd75b9…4de7ab`, the same as the Foundry build of this commit. Everything is in
+[`evidence/testnet.json`](evidence/testnet.json) (`seal`, `seals`). The playground lists the newest seals under the
+recent anchors, each marked "Signature checked on chain by pqcVerify"
+([decision 0016](docs/decisions/0016-signed-reports-in-sisirseal.md)).
+
 ## Tests
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 153 | every rule on its fixtures, the workshop vault, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
+| CLI and rules (vitest) | 159 | every rule on its fixtures, the workshop vault, Sisir on its own two contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
 | Playground (vitest) | 36 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes |
-| Playground end to end (Playwright) | 6 | the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
+| Playground end to end (Playwright) | 8 | the signed reports panel in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
-| Testnet setup (vitest) | 53 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK |
+| SisirSeal (Foundry) | 30 | a signed report, forged and replayed signatures, a signature for another report, account, contract or chain, keys without proof, of another algorithm or length, inactive precompiles, and fuzzed signatures, hashes and lengths |
+| Testnet setup (vitest) | 65 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK, SisirSeal's message bytes and the seal run with real ML-DSA-87 signatures |
 
 The numbers are from the last full run of [`scripts/gerbang-ujian.sh`](scripts/gerbang-ujian.sh), which CI runs. It
 also type-checks, builds the playground and scans the history for secrets.
@@ -251,5 +286,8 @@ Cross-VM sebelum anda deploy, dan setiap dapatan memaut ke dokumen rasmi. Cuba d
 [sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Video demo selama satu minit (MP4, bahasa Inggeris)
 ada di [sisir.sasateguh.com/video/sisir.mp4](https://sisir.sasateguh.com/video/sisir.mp4). Panel lejar di laman itu menyauh
 laporan dari QoreX dengan satu transaksi Native bertandatangan hibrid (secp256k1 + ML-DSA-87) yang menjalankan
-`SisirLedger.anchor`, kerana QoreX belum menandatangani transaksi EVM. Dokumentasi lain dalam repositori ini dalam
+`SisirLedger.anchor`, kerana QoreX belum menandatangani transaksi EVM. Kontrak kedua, SisirSeal
+(`0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`), hanya merekod laporan yang ditandatangani dengan kunci ML-DSA-87 akaun:
+kontrak itu sendiri menyemak tandatangan dengan `pqcVerify` atas mesej yang terikat pada rantaian, kontrak dan nonce
+akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam rantaian oleh pqcVerify". Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.
