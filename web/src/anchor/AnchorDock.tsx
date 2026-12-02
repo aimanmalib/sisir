@@ -6,9 +6,10 @@ import { WagmiProvider } from 'wagmi';
 import type { ReportDigest } from '@sisir/report';
 import { AnchorPanel } from '../components/AnchorPanel.js';
 import { RecentAnchors } from '../components/RecentAnchors.js';
+import { SignedSeals } from '../components/SignedSeals.js';
 import { useI18n } from '../i18n/i18n.js';
 import { config as wagmiConfig } from '../wagmi.js';
-import { ledgerAddress } from './ledger.js';
+import { ledgerAddress, sealAddress } from './ledger.js';
 
 export interface AnchorDockProps {
   digest: ReportDigest | null;
@@ -39,7 +40,10 @@ export default function AnchorDock(props: AnchorDockProps) {
         <RainbowKitProvider theme={theme} locale={lang === 'ms' ? 'ms-MY' : 'en-US'}>
           <div className="ledger__grid">
             <AnchorPanel {...props} ledger={ledger} />
-            <RecentAnchors ledger={ledger} />
+            <div className="ledger__side">
+              <RecentAnchors ledger={ledger} />
+              <SignedSeals seal={sealAddress()} />
+            </div>
           </div>
         </RainbowKitProvider>
       </QueryClientProvider>

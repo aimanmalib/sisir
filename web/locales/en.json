@@ -151,5 +151,14 @@
       "block": "Block",
       "report": "Report hash"
     }
+  },
+  "seal": {
+    "title": "Signed reports",
+    "intro": "Each report here is signed with the anchoring account's ML-DSA-87 key. SisirSeal checks the signature on chain with pqcVerify, against a message bound to this chain, the contract and the account's nonce, before it records the report. Contract",
+    "checked": "Signature checked on chain by pqcVerify",
+    "nonce": "Nonce",
+    "empty": "No signed reports yet.",
+    "loading": "Reading SisirSeal…",
+    "error": "I could not read SisirSeal just now."
   }
 }

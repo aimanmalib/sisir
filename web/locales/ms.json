@@ -151,5 +151,14 @@
       "block": "Blok",
       "report": "Cincangan laporan"
     }
+  },
+  "seal": {
+    "title": "Laporan bertandatangan",
+    "intro": "Setiap laporan di sini ditandatangani dengan kunci ML-DSA-87 akaun yang menyauhnya. SisirSeal menyemak tandatangan itu dalam rantaian dengan pqcVerify, atas mesej yang terikat pada rantaian ini, kontrak dan nonce akaun, sebelum merekod laporan. Kontrak",
+    "checked": "Tandatangan disemak dalam rantaian oleh pqcVerify",
+    "nonce": "Nonce",
+    "empty": "Belum ada laporan bertandatangan.",
+    "loading": "Membaca SisirSeal…",
+    "error": "SisirSeal tidak dapat dibaca buat masa ini."
   }
 }

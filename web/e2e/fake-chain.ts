@@ -11,11 +11,27 @@ import {
   type TransactionSerialized,
 } from "viem";
 import { toEvmAddress } from "@qorechain/evm/window";
-import { sisirLedgerAbi } from "../src/anchor/abi.js";
+import { sisirLedgerAbi, sisirSealAbi } from "../src/anchor/abi.js";
 import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
 
 /** The ledger address the e2e build points at (VITE_SISIR_LEDGER). Nothing is deployed there: the fake answers. */
 export const E2E_LEDGER = "0x00000000000000000000000000000000005151a1";
+
+/** The SisirSeal address the e2e build points at (VITE_SISIR_SEAL). The fake answers `latest` with E2E_SEALS. */
+export const E2E_SEAL = "0x00000000000000000000000000000000005ea150";
+
+/** One signed report SisirSeal holds in the fake chain (decision 0016). */
+export const E2E_SEALS = [
+  {
+    account: "0x35D2B041f578b6A627681e2dbc911405aB47d503" as Hex,
+    reportHash: `0x${"9f".repeat(32)}` as Hex,
+    sourceHash: `0x${"41".repeat(32)}` as Hex,
+    findings: 2,
+    nonce: 0n,
+    blockNumber: 11_000_000n,
+    timestamp: 1_764_000_000n,
+  },
+];
 
 const EVM = "https://evm-testnet.qore.host";
 const REST = "https://api-testnet.qore.host";
@@ -124,7 +140,11 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
       case "eth_getTransactionCount":
         return toHex(chain.nativeTxs.length);
       case "eth_call": {
-        const { data } = params[0] as { data: Hex };
+        const { data, to } = params[0] as { data: Hex; to?: string };
+        if (to?.toLowerCase() === E2E_SEAL) {
+          const seal = decodeFunctionData({ abi: sisirSealAbi, data });
+          return encodeFunctionResult({ abi: sisirSealAbi, functionName: "latest", result: E2E_SEALS.slice(0, Number(seal.args[0])) });
+        }
         const call = decodeFunctionData({ abi: sisirLedgerAbi, data });
         // QoreX registers the key in its own transaction before the first one it sends; any earlier Native transaction counts.
         if (call.functionName === "isQuantumReady") return encodeFunctionResult({ abi: sisirLedgerAbi, functionName: "isQuantumReady", result: chain.nativeTxs.length > 0 });

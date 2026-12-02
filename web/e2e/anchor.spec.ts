@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createQorexMock } from "@qorechain/qorex-wallet-mock";
 import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
-import { E2E_LEDGER, installFakeChain } from "./fake-chain.js";
+import { E2E_LEDGER, E2E_SEALS, installFakeChain } from "./fake-chain.js";
 
 type Profile = "current" | "planned";
 
@@ -31,6 +31,22 @@ test("the report slip shows the hashes the CLI computes, before any wallet", asy
   await expect(ledger.getByText("QDayVault_v0_buggy.sol")).toBeVisible();
   await expect(ledger.locator("code").first()).toHaveAttribute("title", /^0x[0-9a-f]{64}$/);
   await expect(page.getByRole("region", { name: "Recent anchors" }).getByText("No anchors yet.")).toBeVisible();
+});
+
+test("the signed reports panel reads SisirSeal and says pqcVerify checked each signature", async ({ page }) => {
+  const chain = await open(page, "current");
+  const seals = page.getByRole("region", { name: "Signed reports" });
+  await expect(seals.locator("code.recent__hash").first()).toHaveAttribute("title", E2E_SEALS[0]!.reportHash);
+  await expect(seals.getByText("Signature checked on chain by pqcVerify")).toBeVisible();
+  await expect(seals.getByText("Nonce 0")).toBeVisible();
+  expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
+});
+
+test("the signed reports panel in Bahasa Melayu", async ({ page }) => {
+  await installFakeChain(page);
+  await page.goto("/?lang=ms");
+  const seals = page.getByRole("region", { name: "Laporan bertandatangan" });
+  await expect(seals.getByText("Tandatangan disemak dalam rantaian oleh pqcVerify")).toBeVisible();
 });
 
 /** The Native lane (decision 0015): one hybrid-signed MsgCrossVMCall runs SisirLedger.anchor, with no EVM window. */

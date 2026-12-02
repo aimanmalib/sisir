@@ -312,3 +312,24 @@
     max-width: 100%;
   }
 }
+
+/* SisirSeal under the recent anchors (decision 0016): the same list, with the on-chain signature check on each row. */
+.ledger__side {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.seal__check {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--manila);
+  color: var(--manila);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.seal__address {
+  font-family: var(--font-code);
+  color: var(--on-bench);
+}

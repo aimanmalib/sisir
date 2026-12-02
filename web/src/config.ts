@@ -8,7 +8,8 @@ export interface Sample {
 
 export interface AppConfig {
   chain: { id: number; name: string; evmRpc: string; nativeId: string };
-  contracts: { sisirLedger: string };
+  /** Deployed contracts; an empty string until deployed. sisirSeal: decision 0016. */
+  contracts: { sisirLedger: string; sisirSeal: string };
   links: { repo: string; rules: string };
   /** The public address and the share card that link previews read from the page head. */
   site: {
