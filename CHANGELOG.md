@@ -6,8 +6,22 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
+- `SisirSeal`, a second contract next to `SisirLedger`, which stays as it was. `anchorSigned` records a report only when
+  the sender's key in `pqcKeyStatus` is a registered, possession-proven ML-DSA-87 key and `pqcVerify` accepts the
+  report's signature over a message bound to the chain, the contract, the sender and the sender's nonce. A signature
+  works once. Deployed on the testnet at `0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69` (decision 0016).
+- `npm run native -- deploy-seal` and `npm run native -- seal [path]` in `scripts/testnet`. `seal` signs with the
+  project account's ML-DSA-87 key, checks its bytes against the contract's `sealMessage`, and records a forged
+  signature, an account with no key and a replay, each refused by the contract. Seals 0 (the workshop 2 vault, draft
+  and fixed) and 1 (the fixed vault) and the refusals are in `evidence/testnet.json`.
+- The playground lists the newest signed reports under the recent anchors, each marked "Signature checked on chain by
+  pqcVerify", in English and Bahasa Melayu. The address is `contracts.sisirSeal` in `config/app.json`.
+- A test lints Sisir's own two contracts and expects no findings, then removes one check at a time from `SisirSeal`
+  and expects the matching rule to report.
 - The playground serves the demo video at `/video/sisir.mp4` from a read-only host folder, with byte ranges and no
   compression. `deploy/deploy.sh` checks the file's size and SHA-256 first (decision 0014).
 - The playground masthead and footer link the demo video, in English and Bahasa Melayu. The README links it at the top,
@@ -76,5 +90,6 @@ contract is a new deployment, listed here with its new address.
 - The page head now names the share card: title, description, Open Graph and Twitter tags are filled at build time
   from `config/app.json` `site` and the default language's `meta` text. The image URL carries a hash of the card.
 
-[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.0.0
