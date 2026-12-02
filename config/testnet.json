@@ -32,6 +32,13 @@
     "deployGas": 1200000,
     "anchorGas": 1500000
   },
+  "sealV2": {
+    "_comment": "SisirSealV2 (decision 0017): the account signs the seal in QoreX with signArbitrary (QoreSign message-signing-v1). npm run seal-v2 -- deploy | run; run signs with the QoreX wallet mock (profile planned) on the walletRun account.",
+    "artifact": "contracts/out/SisirSealV2.sol/SisirSealV2.json",
+    "deployGas": 1800000,
+    "target": "fixtures/workshop",
+    "evidence": "evidence/seal-v2.json"
+  },
   "evidence": "evidence/testnet.json",
   "walletRun": {
     "_comment": "npm run wallet-run (decision 0015): the playground's Native anchor, signed by the QoreX wallet mock in its current profile (what QoreX does today). accountIndex: the mock's account on the shared phrase; the mock derives a different address from the project accounts at the same index. When it holds less than half of fundUqor, the project account sends it fundUqor.",

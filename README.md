@@ -211,6 +211,39 @@ The runtime code on chain hashes to `0x51bd75b9…4de7ab`, the same as the Found
 recent anchors, each marked "Signature checked on chain by pqcVerify"
 ([decision 0016](docs/decisions/0016-signed-reports-in-sisirseal.md)).
 
+## SisirSealV2: sign and seal with QoreX
+
+SisirSeal v1 checks a signature over its own raw bytes, which only a script holding the key can make. QoreSign
+message-signing-v1 says a wallet signs with the ML-DSA-87 key only behind a domain prefix:
+`"qorechain-msg-v1|" + chainId + "|" + data`. [`contracts/src/SisirSealV2.sol`](contracts/src/SisirSealV2.sol)
+asks for exactly that, so a QoreX account can seal a report from the browser
+([decision 0017](docs/decisions/0017-sign-and-seal-with-qorex.md)):
+
+1. the page reads `sealData(account, report, source, findings)`: `"0x"` + keccak256 of `SisirSeal:anchor:v2`,
+   `block.chainid`, the contract, the account, its nonce and the three report values;
+2. QoreX signs it with `signArbitrary("qorechain-diana", account, data)`, and the page takes the 4,627-byte
+   ML-DSA-87 part;
+3. the page simulates `anchorSigned` (the precompiles run in the simulation), then sends it as one hybrid-signed
+   `MsgCrossVMCall`; the contract reads the key with `pqcKeyStatus` and checks the signature with `pqcVerify`.
+
+The message format is tested against the official QoreSign test vectors in Foundry and with real ML-DSA-87 in
+`scripts/testnet`; the QoreX test wallet in its `planned` profile returns exactly the vector signature. On the testnet,
+`npm run seal-v2 -- run` ran the page's own module with that test wallet:
+
+| What | Value |
+|---|---|
+| SisirSealV2 | [`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`](https://explore.qore.network/address/0x84d802687550fc0e9e585bbe3f3cf4d85acd4688), deployed in [`0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377`](https://explore.qore.network/tx/0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377), block 11146142 |
+| Seal 0 | `fixtures/workshop` (2 findings), signed with `signArbitrary` by `qor1vuny2x2tz628u7s30m72f9udy66d7am8d4w6e0`, nonce 0, block 11146210: [`1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF`](https://explore.qore.network/tx/1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF), code 0, `MsgCrossVMCall` with `PQCHybridSignature`, 760,395 gas |
+| Refused: replay | the same signature again: `BadSignature` |
+| Refused: forged | one byte changed: `BadSignature` |
+| Refused: no key | an account with no registered key: `NotQuantumReady` |
+| Refused: no prefix | the project key signing the data without `qorechain-msg-v1\|`, the v1 habit: `BadSignature` |
+
+The runtime code on chain hashes to `0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e`, the same as
+the Foundry build. Everything is in [`evidence/seal-v2.json`](evidence/seal-v2.json). That seal was signed by the
+official QoreX test wallet, not by the QoreX extension; a QoreX build that still refuses `signArbitrary` gets a plain
+message in the panel, and anchoring is unaffected. The playground lists these seals under "Signed in QoreX".
+
 ## Tests
 
 | Suite | Tests | What it covers |
@@ -234,7 +267,8 @@ also type-checks, builds the playground and scans the history for secrets.
   general Solidity linter and not an audit.
 - QoreX does not sign EVM transactions yet, so the playground anchors from QoreX's Native lane. That route ran on the
   testnet with the official QoreX test wallet, which follows QoreX's published behaviour, and the end-to-end test
-  drives it in Chromium against a fake chain. No test drives the real QoreX extension.
+  drives it in Chromium against a fake chain. The same holds for "Sign and seal with QoreX" (SisirSealV2): the testnet
+  seal was signed by the test wallet in its `planned` profile. No test drives the real QoreX extension.
 - QoreX uses different accounts for the Native and EVM lanes. The ledger records a Native anchor for the EVM form of
   the Native account, and the page shows which address that is.
 - The Native anchor's gas limit is 1,000,000 (`anchor.nativeAnchorGas` in `config/app.json`), and the fee is the
@@ -293,5 +327,9 @@ laporan dari QoreX dengan satu transaksi Native bertandatangan hibrid (secp256k1
 `SisirLedger.anchor`, kerana QoreX belum menandatangani transaksi EVM. Kontrak kedua, SisirSeal
 (`0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`), hanya merekod laporan yang ditandatangani dengan kunci ML-DSA-87 akaun:
 kontrak itu sendiri menyemak tandatangan dengan `pqcVerify` atas mesej yang terikat pada rantaian, kontrak dan nonce
-akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam rantaian oleh pqcVerify". Dokumentasi lain dalam repositori ini dalam
+akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam rantaian oleh pqcVerify". Kontrak ketiga, SisirSealV2
+(`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`), menerima tandatangan dalam format mesej QoreSign
+(`qorechain-msg-v1|`), jadi butang "Tandatangan dan meterai dengan QoreX" di laman meminta QoreX menandatangani laporan
+dengan `signArbitrary`, dan kontrak menyemaknya dengan `pqcVerify`. Di testnet, laluan itu ditandatangani oleh dompet ujian
+rasmi QoreX, bukan sambungan QoreX sebenar. Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

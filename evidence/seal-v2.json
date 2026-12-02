@@ -1,0 +1,83 @@
+{
+  "contract": {
+    "address": "0x84d802687550fc0e9e585bbe3f3cf4d85acd4688",
+    "evm_tx": "0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377",
+    "cosmos_tx": "2B6EE239A27D38490CC689241A95102EE21DB6245283FBA3D4B710E0CF540697",
+    "height": 11146142,
+    "gasUsed": 1118307,
+    "codeHash": "0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e",
+    "nativeChainId": "qorechain-diana"
+  },
+  "seals": [
+    {
+      "what": "Sign and seal with QoreX on the testnet: signArbitrary (QoreSign message-signing-v1), then one MsgCrossVMCall into SisirSealV2.anchorSigned; pqcKeyStatus and pqcVerify checked by the contract",
+      "signer": "@qorechain/qorex-wallet-mock 0.1.0, profile planned (signs messages as the QoreX 0.4.6 extension does), not the QoreX extension",
+      "recorded_at": "2026-12-02T12:21:54.941Z",
+      "seal": "0x84d802687550fc0e9e585bbe3f3cf4d85acd4688",
+      "account": {
+        "native": "qor1vuny2x2tz628u7s30m72f9udy66d7am8d4w6e0",
+        "evm": "0x672645194b16947e7a117efca4978d26b4df7767"
+      },
+      "target": "fixtures/workshop",
+      "report": {
+        "reportHash": "0x9f7a51026334ed055168741de5aa20bfa3e95096af3e5f7f2f05cc91aa13a237",
+        "sourceHash": "0x4188df0d539ce2d65dc6ed932b5ee41a4278f874a3f78e770f01717bef58745d",
+        "findings": 2
+      },
+      "signed": {
+        "data": "0x5731c6f3c293ad21d75d700cd5260c30c0f5119e8c9f489f0aaf4d326e38ae02",
+        "message": "0x716f7265636861696e2d6d73672d76317c716f7265636861696e2d6469616e617c307835373331633666336332393361643231643735643730306364353236306333306330663531313965386339663438396630616166346433323665333861653032",
+        "messageHash": "0x8a8bb3284ec06fe965e44aa3e5c406bd7c194a9e8ffede900ee09f829acbb2eb",
+        "signatureHash": "0x9e24341e3513b2170c2bf719037351ef1fde825af9e8b5d48aa01b3817baa979",
+        "nonce": "0"
+      },
+      "funded_by_project": [
+        "26E5F496CC4D3B58675E40BC9EA52B0233DCFC45956C1F978443A1BC4E2CAB25"
+      ],
+      "cosmos_tx": "1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF",
+      "rest": {
+        "code": 0,
+        "height": 11146210,
+        "gas_used": 760395,
+        "messages": [
+          "/qorechain.crossvm.v1.MsgCrossVMCall"
+        ],
+        "extension_options": [
+          "/qorechain.pqc.v1.PQCHybridSignature"
+        ]
+      },
+      "sealed": {
+        "account": "0x672645194b16947e7A117efcA4978d26b4Df7767",
+        "nonce": "0",
+        "block": 11146210
+      },
+      "next_message_differs": true
+    }
+  ],
+  "refusals": [
+    {
+      "case": "replayed",
+      "from": "0x672645194b16947e7a117efca4978d26b4df7767",
+      "reason": "BadSignature",
+      "height": 11146211
+    },
+    {
+      "case": "forged",
+      "from": "0x672645194b16947e7a117efca4978d26b4df7767",
+      "reason": "BadSignature",
+      "height": 11146212
+    },
+    {
+      "case": "keyless",
+      "from": "0x6BB1152BB1720EEDBD0e7753874F78eF82E77d68",
+      "reason": "NotQuantumReady",
+      "height": 11146213
+    },
+    {
+      "case": "unprefixed",
+      "from": "0x35D2B041f578b6A627681e2dbc911405aB47d503",
+      "reason": "BadSignature",
+      "height": 11146213
+    }
+  ]
+}

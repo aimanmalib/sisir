@@ -6,6 +6,21 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Added
+
+- `SisirSealV2`, a third contract next to `SisirSeal` and `SisirLedger`, which stay as they were. It checks the same
+  key (`pqcKeyStatus`) and signature (`pqcVerify`) as v1, over the QoreSign message-signing-v1 bytes
+  `"qorechain-msg-v1|" + chainId + "|" + data`, where `data` is `"0x"` + keccak256 of the seal payload. QoreX's
+  `signArbitrary` produces that signature. Deployed on the testnet at `0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`
+  (decision 0017).
+- "Sign and seal with QoreX" in the playground: `signArbitrary`, a simulation of `anchorSigned`, then one
+  hybrid-signed `MsgCrossVMCall`. A list "Signed in QoreX" reads v2. English and Bahasa Melayu.
+- `npm run seal-v2 -- deploy | run` in `scripts/testnet`: the page's module on the testnet, signed by the QoreX test
+  wallet in its `planned` profile, with replay, forged, keyless and unprefixed signatures refused by the contract.
+  Evidence in `evidence/seal-v2.json`.
+- Tests against the official QoreSign test vectors (Foundry, and `scripts/testnet` with real ML-DSA-87); the
+  end-to-end fake chain checks each seal with real ML-DSA-87.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

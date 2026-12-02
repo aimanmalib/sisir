@@ -161,5 +161,26 @@
     "empty": "No signed reports yet.",
     "loading": "Reading SisirSeal…",
     "error": "I could not read SisirSeal just now."
+  },
+  "seal2": {
+    "heading": "Sign the report with your quantum key",
+    "intro": "QoreX signs this report with your account's ML-DSA-87 key, in the QoreSign message format (\"qorechain-msg-v1|\"). SisirSealV2 then reads your registered key with pqcKeyStatus and checks the signature with pqcVerify before it records the report. Each signature carries your nonce, so it works once.",
+    "button": "Sign and seal with QoreX",
+    "waiting": "Waiting for QoreX…",
+    "hint": "Two prompts in QoreX: sign the message, then send one Native transaction. Testnet only.",
+    "sealed": "Sealed in block {block}.",
+    "sealedNoBlock": "Sealed.",
+    "signedAs": "Signed by {account} with nonce {nonce}.",
+    "title": "Signed in QoreX",
+    "error": {
+      "rejected": "You declined in the wallet. Nothing was sent.",
+      "notInstalled": "QoreX is not in this browser. Install it from qorechain.io/qorex, then reload this page.",
+      "cannotSign": "This QoreX build cannot sign messages yet (signArbitrary). Update QoreX, or use Anchor from QoreX above.",
+      "noKey": "This account has no registered ML-DSA-87 key with a proof of possession yet. Anchor once from QoreX above: QoreX registers the key first.",
+      "badSignature": "SisirSealV2 refused the signature: pqcVerify did not accept it for this account, report and nonce. Nothing was sent.",
+      "chainRefused": "The chain refused the transaction ({detail}).",
+      "failed": "Something went wrong and nothing was sealed. Try again."
+    },
+    "listIntro": "Reports signed with signArbitrary in the QoreSign message format and checked on chain by pqcVerify in SisirSealV2. Contract"
   }
 }

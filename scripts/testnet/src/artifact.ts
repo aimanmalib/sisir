@@ -21,7 +21,7 @@ export function loadArtifact(path: string): Artifact {
  * Write a contract address into config/app.json as `contracts.<key>`, changing that one value only so the rest of the
  * file keeps its layout. Refuses to replace a different address that is already there.
  */
-export function setContractAddress(path: string, key: 'sisirLedger' | 'sisirSeal', address: string): void {
+export function setContractAddress(path: string, key: 'sisirLedger' | 'sisirSeal' | 'sisirSealV2', address: string): void {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) throw new Error(`${address} is not an address`);
   const text = readFileSync(path, 'utf8');
   const current = (JSON.parse(text) as { contracts?: Record<string, unknown> }).contracts?.[key];

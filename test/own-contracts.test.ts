@@ -12,7 +12,7 @@ function lint(source: string, file: string) {
 }
 
 describe("Sisir on Sisir's own contracts", () => {
-  it.each(['SisirLedger.sol', 'SisirSeal.sol'])('reports no findings on %s', (file) => {
+  it.each(['SisirLedger.sol', 'SisirSeal.sol', 'SisirSealV2.sol'])('reports no findings on %s', (file) => {
     expect(lint(readFileSync(join(SRC, file), 'utf8'), file)).toEqual([]);
   });
 
@@ -39,5 +39,15 @@ describe("Sisir on Sisir's own contracts", () => {
 
   it('S003 reports SisirSeal once possessionProven is dropped', () => {
     expect(lint(cut('ready = registered && possessionProven &&', 'ready = registered &&'), 'SisirSeal.sol')).toContain('S003');
+  });
+
+  // SisirSealV2 (decision 0017) signs keccak256 of its payload as hex text inside the QoreSign prefix. S007 follows the
+  // message only where it is packed, so it does not see a field dropped from the v2 payload: the Foundry tests cover
+  // that (test_signatureForAnotherEvmChainIsRejected, test_replayedSignatureIsRejected). The key check is seen.
+  it('S003 reports SisirSealV2 once possessionProven is dropped', () => {
+    const v2 = readFileSync(join(SRC, 'SisirSealV2.sol'), 'utf8');
+    const from = 'ready = registered && possessionProven &&';
+    expect(v2).toContain(from);
+    expect(lint(v2.replace(from, 'ready = registered &&'), 'SisirSealV2.sol')).toContain('S003');
   });
 });

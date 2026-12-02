@@ -314,6 +314,7 @@
 }
 
 /* SisirSeal under the recent anchors (decision 0016): the same list, with the on-chain signature check on each row. */
+.ledger__main,
 .ledger__side {
   display: grid;
   gap: var(--space-5);
@@ -332,4 +333,9 @@
 .seal__address {
   font-family: var(--font-code);
   color: var(--on-bench);
+}
+
+/* "Sign and seal with QoreX" under the anchor steps (decision 0017). */
+.signseal .btn {
+  justify-self: start;
 }

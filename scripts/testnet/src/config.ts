@@ -58,6 +58,8 @@ export interface AnchorConfig {
   nativeGasLimit: number;
   /** Gas for the Native anchor, one MsgCrossVMCall into SisirLedger.anchor (decision 0015). */
   nativeAnchorGas: number;
+  /** Gas for a signed seal, one MsgCrossVMCall into SisirSealV2.anchorSigned (decision 0017). */
+  nativeSealGas: number;
 }
 
 /** The chain values shared with the playground, from config/app.json. */

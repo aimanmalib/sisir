@@ -10,8 +10,11 @@ import { short } from './AnchorPanel.js';
  * only after the pqcVerify precompile accepts the anchoring account's ML-DSA-87 signature, so every row carries that
  * check. Hidden until the contract is deployed. No wallet needed.
  */
-export function SignedSeals({ seal }: { seal: `0x${string}` | null }) {
+export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | null; version?: 'v1' | 'v2' }) {
   const { t, lang } = useI18n();
+  // SisirSealV2 (decision 0017) keeps the same records; only the title and the signed message differ.
+  const head = version === 'v2' ? 'seal2' : 'seal';
+  const titleId = `seal-title-${version}`;
   const { data, isPending, isError } = useReadContract({
     address: seal ?? undefined,
     abi: sisirSealAbi,
@@ -59,12 +62,12 @@ export function SignedSeals({ seal }: { seal: `0x${string}` | null }) {
     );
 
   return (
-    <section className="recent seal" aria-labelledby="seal-title">
-      <h3 id="seal-title" className="anchor__title">
-        {t('seal.title')}
+    <section className="recent seal" aria-labelledby={titleId}>
+      <h3 id={titleId} className="anchor__title">
+        {t(`${head}.title`)}
       </h3>
       <p className="recent__note">
-        {t('seal.intro')}{' '}
+        {t(version === 'v2' ? 'seal2.listIntro' : 'seal.intro')}{' '}
         <code className="seal__address" title={seal}>
           {short(seal)}
         </code>

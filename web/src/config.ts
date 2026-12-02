@@ -8,8 +8,8 @@ export interface Sample {
 
 export interface AppConfig {
   chain: { id: number; name: string; evmRpc: string; nativeId: string };
-  /** Deployed contracts; an empty string until deployed. sisirSeal: decision 0016. */
-  contracts: { sisirLedger: string; sisirSeal: string };
+  /** Deployed contracts; an empty string until deployed. sisirSeal: decision 0016; sisirSealV2: decision 0017. */
+  contracts: { sisirLedger: string; sisirSeal: string; sisirSealV2: string };
   links: { repo: string; rules: string };
   /** The public address and the share card that link previews read from the page head. */
   site: {
@@ -34,6 +34,8 @@ export interface AppConfig {
     nativeGasLimit: number;
     /** Gas for the Native anchor, one `MsgCrossVMCall` into SisirLedger.anchor (decision 0015). The fee is the whole limit. */
     nativeAnchorGas: number;
+    /** Gas for a signed seal, one `MsgCrossVMCall` into SisirSealV2.anchorSigned carrying the 4,627-byte signature (decision 0017). */
+    nativeSealGas: number;
     recentLimit: number;
   };
   /** The demo video this site serves from a host folder (decision 0014). path is a same-origin route. */

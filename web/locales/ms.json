@@ -161,5 +161,26 @@
     "empty": "Belum ada laporan bertandatangan.",
     "loading": "Membaca SisirSeal…",
     "error": "SisirSeal tidak dapat dibaca buat masa ini."
+  },
+  "seal2": {
+    "heading": "Tandatangani laporan dengan kunci kuantum anda",
+    "intro": "QoreX menandatangani laporan ini dengan kunci ML-DSA-87 akaun anda, dalam format mesej QoreSign (\"qorechain-msg-v1|\"). SisirSealV2 kemudian membaca kunci berdaftar anda dengan pqcKeyStatus dan menyemak tandatangan dengan pqcVerify sebelum merekod laporan. Setiap tandatangan membawa nonce anda, jadi ia sah sekali sahaja.",
+    "button": "Tandatangan dan meterai dengan QoreX",
+    "waiting": "Menunggu QoreX…",
+    "hint": "Dua gesaan dalam QoreX: tandatangani mesej, kemudian hantar satu transaksi Native. Testnet sahaja.",
+    "sealed": "Dimeterai dalam blok {block}.",
+    "sealedNoBlock": "Dimeterai.",
+    "signedAs": "Ditandatangani oleh {account} dengan nonce {nonce}.",
+    "title": "Ditandatangani dalam QoreX",
+    "error": {
+      "rejected": "Anda menolak dalam dompet. Tiada apa-apa dihantar.",
+      "notInstalled": "QoreX tiada dalam pelayar ini. Pasang dari qorechain.io/qorex, kemudian muat semula halaman ini.",
+      "cannotSign": "Binaan QoreX ini belum boleh menandatangani mesej (signArbitrary). Kemas kini QoreX, atau guna Sauh dari QoreX di atas.",
+      "noKey": "Akaun ini belum ada kunci ML-DSA-87 berdaftar dengan bukti pemilikan. Sauh sekali dari QoreX di atas: QoreX mendaftarkan kunci dahulu.",
+      "badSignature": "SisirSealV2 menolak tandatangan: pqcVerify tidak menerimanya untuk akaun, laporan dan nonce ini. Tiada apa-apa dihantar.",
+      "chainRefused": "Rantaian menolak transaksi ({detail}).",
+      "failed": "Ada yang tidak kena dan tiada apa-apa dimeterai. Cuba lagi."
+    },
+    "listIntro": "Laporan yang ditandatangani dengan signArbitrary dalam format mesej QoreSign dan disemak dalam rantaian oleh pqcVerify dalam SisirSealV2. Kontrak"
   }
 }

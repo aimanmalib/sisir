@@ -11,7 +11,10 @@ import {
   type TransactionSerialized,
 } from "viem";
 import { toEvmAddress } from "@qorechain/evm/window";
-import { sisirLedgerAbi, sisirSealAbi } from "../src/anchor/abi.js";
+import { addressFromBytes, deriveCanonicalPqKey, messagePqSignBytes, pqVerify } from "@qorechain/qoresign";
+import { PUBLIC_TEST_MNEMONIC } from "@qorechain/qorex-wallet-mock";
+import { encodeErrorResult, encodePacked } from "viem";
+import { sisirLedgerAbi, sisirSealAbi, sisirSealV2Abi } from "../src/anchor/abi.js";
 import { CROSS_VM_CALL_TYPE_URL } from "../src/anchor/anchorCall.js";
 
 /** The ledger address the e2e build points at (VITE_SISIR_LEDGER). Nothing is deployed there: the fake answers. */
@@ -32,6 +35,9 @@ export const E2E_SEALS = [
     timestamp: 1_764_000_000n,
   },
 ];
+
+/** The SisirSealV2 address the e2e build points at (VITE_SISIR_SEAL_V2). The fake checks real ML-DSA-87 signatures. */
+export const E2E_SEAL_V2 = "0x00000000000000000000000000000000005ea152";
 
 const EVM = "https://evm-testnet.qore.host";
 const REST = "https://api-testnet.qore.host";
@@ -54,7 +60,35 @@ export interface FakeChain {
   anchors: StoredAnchor[];
   /** JSON-RPC methods the fake did not know. */
   unknown: string[];
+  /** Seals SisirSealV2 accepted, oldest first, each after a real ML-DSA-87 check of the QoreSign message. */
+  seals: (StoredAnchor & { nonce: bigint })[];
+  /** Signatures the fake SisirSealV2 refused. */
+  refused: number;
 }
+
+/**
+ * SisirSealV2 in the fake chain. The account's ML-DSA-87 key is the canonical key of the QoreX mock's phrase, as
+ * QoreX would have registered it; the signature is checked with ML-DSA-87 over the QoreSign message, as pqcVerify does.
+ */
+function sealV2(chain: FakeChain) {
+  const keys = new Map<string, Uint8Array>();
+  const keyOf = (account: Hex, native?: string) => {
+    if (native && !keys.has(account.toLowerCase())) keys.set(account.toLowerCase(), deriveCanonicalPqKey({ mnemonic: PUBLIC_TEST_MNEMONIC, address: native }).publicKey);
+    return keys.get(account.toLowerCase());
+  };
+  const nonce = (a: Hex) => BigInt(chain.seals.filter((x) => x.account.toLowerCase() === a.toLowerCase()).length);
+  const data = (a: Hex, r: Hex, src: Hex, f: number) =>
+    keccak256(encodePacked(["string", "uint256", "address", "address", "uint256", "bytes32", "bytes32", "uint16"], ["SisirSeal:anchor:v2", 9800n, E2E_SEAL_V2, a, nonce(a), r, src, f]));
+  const check = (a: Hex, r: Hex, src: Hex, f: number, sig: Hex): boolean => {
+    const pk = keyOf(a);
+    return !!pk && pqVerify(pk, messagePqSignBytes("qorechain-diana", data(a, r, src, f)), Buffer.from(sig.slice(2), "hex"));
+  };
+  return { keyOf, nonce, data, check };
+}
+
+const SEAL_SELECTOR = Buffer.from(toFunctionSelector("anchorSigned(bytes32,bytes32,uint16,bytes)").slice(2), "hex");
+/** anchorSigned calldata with a 4,627-byte signature: selector, four head words, the length word, 145 data words. */
+const SEAL_CALL_LENGTH = 4 + 32 * 5 + 32 * 145;
 
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -76,7 +110,8 @@ function crossVmAnchor(tx: Buffer): { sender: string; data: Hex } | null {
 
 /** Answers the testnet REST and EVM endpoints inside the browser, so the anchor flow runs offline. */
 export async function installFakeChain(page: Page): Promise<FakeChain> {
-  const chain: FakeChain = { nativeTxs: [], anchors: [], unknown: [] };
+  const chain: FakeChain = { nativeTxs: [], anchors: [], unknown: [], seals: [], refused: 0 };
+  const v2 = sealV2(chain);
   let block = 1000n;
   const receipts = new Map<Hex, { block: bigint; from: Hex }>();
 
@@ -90,6 +125,20 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
     if (path === "/cosmos/tx/v1beta1/txs" && req.method() === "POST") {
       const bytes = Buffer.from((req.postDataJSON() as { tx_bytes: string }).tx_bytes, "base64");
       chain.nativeTxs.push(new Uint8Array(bytes));
+      const sealAt = bytes.includes(Buffer.from(E2E_SEAL_V2)) ? bytes.indexOf(SEAL_SELECTOR) : -1;
+      if (sealAt >= 0) {
+        const sender = /qor1[02-9ac-hj-np-z]{38}/.exec(bytes.toString("latin1"))![0];
+        const account = toEvmAddress(sender) as Hex;
+        v2.keyOf(account, sender);
+        const callData = `0x${bytes.subarray(sealAt, sealAt + SEAL_CALL_LENGTH).toString("hex")}` as Hex;
+        const [r, src, f, sig] = decodeFunctionData({ abi: sisirSealV2Abi, data: callData }).args as readonly [Hex, Hex, number, Hex];
+        if (!v2.check(account, r, src, f, sig)) {
+          chain.refused += 1;
+          return json(route, { tx_response: { code: 7, codespace: "evm", raw_log: "BadSignature", txhash: keccak256(bytes).slice(2).toUpperCase() } });
+        }
+        block += 1n;
+        chain.seals.push({ account, reportHash: r, sourceHash: src, findings: f, nonce: v2.nonce(account), blockNumber: block, timestamp: 1_764_000_000n });
+      }
       const call = crossVmAnchor(bytes);
       if (call) {
         const args = decodeFunctionData({ abi: sisirLedgerAbi, data: call.data }).args as readonly [Hex, Hex, number];
@@ -140,7 +189,35 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
       case "eth_getTransactionCount":
         return toHex(chain.nativeTxs.length);
       case "eth_call": {
-        const { data, to } = params[0] as { data: Hex; to?: string };
+        const { data, to, from } = params[0] as { data: Hex; to?: string; from?: Hex };
+        if (to?.toLowerCase() === E2E_SEAL_V2) {
+          const c = decodeFunctionData({ abi: sisirSealV2Abi, data });
+          const res = (functionName: string, result: unknown) => encodeFunctionResult({ abi: sisirSealV2Abi, functionName, result } as never);
+          switch (c.functionName) {
+            case "latest":
+              return res("latest", [...chain.seals].reverse().slice(0, Number(c.args[0])));
+            case "isQuantumReady":
+              // QoreX registers the key in its own transaction before the first one it sends, as for the ledger.
+              return res("isQuantumReady", chain.nativeTxs.length > 0 || v2.keyOf(c.args[0]) !== undefined);
+            case "nonces":
+              return res("nonces", v2.nonce(c.args[0]));
+            case "sealData": {
+              const [a, r, src, f] = c.args;
+              return res("sealData", v2.data(a, r, src, f));
+            }
+            case "anchorSigned": {
+              const [r, src, f, sig] = c.args;
+              const account = from as Hex;
+              // The page simulates before it sends; the sender's key is the mock's canonical key for that account.
+              v2.keyOf(account, addressFromBytes(Buffer.from(account.slice(2), "hex")).bech32);
+              if (v2.check(account, r, src, f, sig)) return res("anchorSigned", BigInt(chain.seals.length));
+              chain.refused += 1;
+              throw Object.assign(new Error("execution reverted"), { code: 3, data: encodeErrorResult({ abi: sisirSealV2Abi, errorName: "BadSignature", args: [account] }) });
+            }
+            default:
+              throw new Error(`fake chain: SisirSealV2 ${c.functionName}`);
+          }
+        }
         if (to?.toLowerCase() === E2E_SEAL) {
           const seal = decodeFunctionData({ abi: sisirSealAbi, data });
           return encodeFunctionResult({ abi: sisirSealAbi, functionName: "latest", result: E2E_SEALS.slice(0, Number(seal.args[0])) });
@@ -201,7 +278,8 @@ export async function installFakeChain(page: Page): Promise<FakeChain> {
       try {
         return { jsonrpc: "2.0", id: r.id, result: await answer(r.method, r.params ?? []) };
       } catch (e) {
-        return { jsonrpc: "2.0", id: r.id, error: { code: (e as { code?: number }).code ?? -32000, message: (e as Error).message } };
+        const err = e as { code?: number; data?: Hex; message: string };
+        return { jsonrpc: "2.0", id: r.id, error: { code: err.code ?? -32000, message: err.message, ...(err.data ? { data: err.data } : {}) } };
       }
     };
     return json(route, Array.isArray(body) ? await Promise.all(body.map(one)) : await one(body));

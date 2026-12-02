@@ -11,7 +11,8 @@
     "native": "tsx native.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "wallet-run": "tsx wallet-run.ts"
+    "wallet-run": "tsx wallet-run.ts",
+    "seal-v2": "tsx seal-v2.ts"
   },
   "dependencies": {
     "@qorechain/sdk": "0.14.0",
