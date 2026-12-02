@@ -1,6 +1,6 @@
 # Sisir on the official workshop examples
 
-On 2 December 2026 I ran Sisir 1.1.0 over every Solidity file in the official examples repository,
+On 2 December 2026 I ran Sisir 1.1.0, and again 1.2.0, over every Solidity file in the official examples repository,
 [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) (Apache-2.0), at commit
 `e8e7b93a6094ee4b5f01ad8af660d51c3e5b1d67` (27 November 2026). Only these official examples and my own code are
 scanned; no other team's repository.
@@ -9,7 +9,7 @@ scanned; no other team's repository.
 git clone https://github.com/qorechain/build-before-qday
 cd build-before-qday && git checkout e8e7b93a6094ee4b5f01ad8af660d51c3e5b1d67
 npx github:aimanmalib/sisir workshop-1 workshop-2 workshop-3
-# sisir 1.1.0: 10 files, 2 errors, 0 warnings, 0 info   (exit code 1)
+# sisir 1.2.0: 10 files, 2 errors, 0 warnings, 0 info   (exit code 1)
 ```
 
 | File | What it is | Findings |

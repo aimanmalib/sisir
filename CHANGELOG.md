@@ -6,6 +6,8 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Added
 
 - `SisirSealV2`, a third contract next to `SisirSeal` and `SisirLedger`, which stay as they were. It checks the same
@@ -43,7 +45,7 @@ contract is a new deployment, listed here with its new address.
 
 ### Documentation
 
-- A new 90-second demo video at the same address: CLI 1.1.0, the playground in English and Malay, an anchor signed in
+- A new 90-second demo video at the same address: CLI 1.2.0, the playground in English and Malay, an anchor signed in
   the real QoreX extension (`1B32FEC5…`), the key step, SisirSealV2 and its four refusals on chain.
 - `docs/THREAT-MODEL.md`: what a Q-Day attacker holding only the secp256k1 key can and cannot do to each contract and
   lane. README: a checklist for judges with every transaction hash in full and linked, and the first anchor from the
@@ -133,6 +135,7 @@ contract is a new deployment, listed here with its new address.
 - The page head now names the share card: title, description, Open Graph and Twitter tags are filled at build time
   from `config/app.json` `site` and the default language's `meta` text. The image URL carries a hash of the card.
 
-[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/sisir/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.2.0
 [1.1.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aimanmalib/sisir/releases/tag/v1.0.0
