@@ -74,6 +74,12 @@ step "unit tests"; strict vitest "vitest" npx --no-install vitest run
 step "cli smoke"
 node dist/cli.js --version >/dev/null || fail "dist/cli.js does not run"
 
+# The playground in web/ has its own lockfile. It is installed first: scripts/testnet runs the page's own modules
+# (web/src/anchor), which resolve their packages from web/node_modules.
+if [ -f web/package.json ]; then
+  [ -d web/node_modules ] || { step "web npm ci"; (cd web && npm ci --no-audit --no-fund) >"$tmp/web-npm.log" 2>&1 || { tail -n 30 "$tmp/web-npm.log"; fail "web npm ci failed"; }; }
+fi
+
 # Testnet account setup (scripts/testnet) has its own lockfile, so the published CLI never installs the chain SDK.
 # Its tests use an in-memory chain and a fake REST endpoint; nothing here touches the testnet.
 if [ -f scripts/testnet/package.json ]; then
@@ -84,7 +90,6 @@ fi
 
 # The playground in web/ bundles the same rule engine (src/rules) and has its own lockfile.
 if [ -f web/package.json ]; then
-  [ -d web/node_modules ] || { step "web npm ci"; (cd web && npm ci --no-audit --no-fund) >"$tmp/web-npm.log" 2>&1 || { tail -n 30 "$tmp/web-npm.log"; fail "web npm ci failed"; }; }
   step "web typecheck"; (cd web && npx --no-install tsc --noEmit) || fail "web typecheck failed"
   step "web tests";     strict vitest "web vitest" env -C web npx --no-install vitest run
   step "web build";     (cd web && npx --no-install vite build --logLevel warn) || fail "web build failed"
