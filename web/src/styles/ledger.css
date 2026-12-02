@@ -367,3 +367,9 @@
   color: var(--on-bench-soft);
   font-size: var(--step--1);
 }
+
+/* Accounts and contracts open the testnet explorer. */
+.addr-link {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}

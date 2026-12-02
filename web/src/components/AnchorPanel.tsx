@@ -22,6 +22,15 @@ export function TxLink({ hash }: { hash: string }) {
   );
 }
 
+/** An address that opens the testnet explorer in a new tab. */
+export function AddressLink({ address, children }: { address: string; children: ReactNode }) {
+  return (
+    <a className="addr-link" href={config.chain.explorerAddress.replace('{address}', address)} target="_blank" rel="noopener noreferrer" title={address}>
+      {children}
+    </a>
+  );
+}
+
 type CopyState = 'idle' | 'copied' | 'blocked';
 const COPY_TEXT: Record<CopyState, string> = { idle: 'anchor.copy', copied: 'anchor.copied', blocked: 'anchor.copyBlocked' };
 

@@ -42,7 +42,7 @@ block 11146722.
   inside QoreX (measured: that is how `5D759164…` registered the key), or the page's "Register my key".
 - Measured with the real QoreX extension on 2 December 2026, 17:06 UTC, on an account never used before: the page
   stopped before the wallet; "Register my key" brought up the QoreX prompt "wants to send 1uqor to <self>" (fee 0.06
-  QOR); QoreX sent its own `MsgRegisterPQCKeyV2` (`68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B`,
+  QOR); QoreX sent its own `MsgRegisterPQCKeyV2`, signed classically by design since the key is not yet on chain (`68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B`,
   block 11157892) and then the send (`DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54`); the anchor
   that followed ran (`AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E`). So QoreX 0.4.6 does register
   the key before a dApp's bank send; only contract calls are simulated first (`evidence/qorex-real.json`).

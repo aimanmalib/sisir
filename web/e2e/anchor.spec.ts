@@ -40,6 +40,10 @@ test("the signed reports panel reads SisirSeal and says pqcVerify checked each s
   await expect(seals.locator("code.recent__hash").first()).toHaveAttribute("title", E2E_SEALS[0]!.reportHash);
   await expect(seals.getByText("Signature checked on chain by pqcVerify")).toBeVisible();
   await expect(seals.getByText("Nonce 0")).toBeVisible();
+  // Accounts and the contract open the testnet explorer, never mainnet.
+  const links = page.locator('a[href*="explore.qore.network"]');
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const href of await links.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href))) expect(href).toContain("network=testnet");
   expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
 });
 

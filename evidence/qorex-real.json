@@ -81,7 +81,8 @@
         "height": 11157892,
         "message": "/qorechain.pqc.v1.MsgRegisterPQCKeyV2",
         "code": 0,
-        "explorer": "https://explore.qore.network/tx/68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B?network=testnet"
+        "explorer": "https://explore.qore.network/tx/68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B?network=testnet",
+        "signature": "secp256k1 only, by design (event pqc_hybrid_classical_only, no PQCHybridSignature): this transaction puts the ML-DSA-87 key on chain, so it cannot carry an ML-DSA-87 signature yet; every later transaction from the account is hybrid"
       },
       {
         "step": "Register my key: QoreX prompt 'wants to send 1uqor to <self>', fee 0.06 QOR, approved",

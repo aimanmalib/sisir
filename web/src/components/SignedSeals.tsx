@@ -1,6 +1,6 @@
 import { useSealList } from '../anchor/useChainList.js';
 import { useI18n } from '../i18n/i18n.js';
-import { short } from './AnchorPanel.js';
+import { AddressLink, short } from './AnchorPanel.js';
 
 /**
  * The newest signed reports, read from SisirSeal over the public EVM RPC (decision 0016). SisirSeal records a report
@@ -30,8 +30,8 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
             </code>
             <span className="seal__check">{t('seal.checked')}</span>
             <span className="recent__meta">
-              <span title={s.account}>
-                {t('anchor.col.account')} {short(s.account)}
+              <span>
+                {t('anchor.col.account')} <AddressLink address={s.account}>{short(s.account)}</AddressLink>
               </span>
               <span>
                 {t('anchor.col.findings')} {s.findings}
@@ -58,9 +58,9 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
       </h3>
       <p className="recent__note">
         {t(version === 'v2' ? 'seal2.listIntro' : 'seal.intro')}{' '}
-        <code className="seal__address" title={seal}>
-          {short(seal)}
-        </code>
+        <AddressLink address={seal}>
+          <code className="seal__address">{short(seal)}</code>
+        </AddressLink>
       </p>
       {savedAt ? <p className="recent__saved">{t('anchor.saved', { at: `${date.format(new Date(savedAt))} UTC` })}</p> : null}
       {body}

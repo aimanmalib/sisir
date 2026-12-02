@@ -6,6 +6,12 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Changed
+
+- The README, decision 0018 and the evidence say that QoreX's key registration (`68B9034D…`) is signed classically by
+  design: the ML-DSA-87 key is not on chain until that transaction puts it there. Every later transaction carries the
+  hybrid signature. Accounts and contract addresses in the playground's lists open the testnet explorer.
+
 ## [1.2.2] - 2026-12-02
 
 ### Added

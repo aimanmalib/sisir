@@ -8,7 +8,7 @@ export interface Sample {
 
 export interface AppConfig {
   /** explorerTx: a transaction page, `{hash}` replaced; it must name the testnet or the explorer opens mainnet. */
-  chain: { id: number; name: string; evmRpc: string; nativeId: string; explorerTx: string };
+  chain: { id: number; name: string; evmRpc: string; nativeId: string; explorerTx: string; explorerAddress: string };
   /** Deployed contracts; an empty string until deployed. sisirSeal: decision 0016; sisirSealV2: decision 0017. */
   contracts: { sisirLedger: string; sisirSeal: string; sisirSealV2: string };
   links: { repo: string; rules: string };

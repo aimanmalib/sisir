@@ -1,6 +1,6 @@
 import { useLedgerList } from '../anchor/useChainList.js';
 import { useI18n } from '../i18n/i18n.js';
-import { short } from './AnchorPanel.js';
+import { AddressLink, short } from './AnchorPanel.js';
 
 /** The newest anchors, read from the ledger over the public EVM RPC. No wallet needed. */
 export function RecentAnchors({ ledger }: { ledger: `0x${string}` | null }) {
@@ -22,8 +22,8 @@ export function RecentAnchors({ ledger }: { ledger: `0x${string}` | null }) {
               {short(a.reportHash)}
             </code>
             <span className="recent__meta">
-              <span title={a.account}>
-                {t('anchor.col.account')} {short(a.account)}
+              <span>
+                {t('anchor.col.account')} <AddressLink address={a.account}>{short(a.account)}</AddressLink>
               </span>
               <span>
                 {t('anchor.col.findings')} {a.findings}
