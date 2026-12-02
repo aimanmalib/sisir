@@ -6,7 +6,8 @@
     "nativeId": "qorechain-diana"
   },
   "contracts": {
-    "sisirLedger": "0xd457db8651842898ca63784dfc006b6d85dacc50"
+    "sisirLedger": "0xd457db8651842898ca63784dfc006b6d85dacc50",
+    "sisirSeal": "0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69"
   },
   "links": {
     "repo": "https://github.com/aimanmalib/sisir",
