@@ -15,6 +15,11 @@ contracts (first draft and fixed version) from:
 
 The source commit and file paths are recorded in fixtures/workshop/README.md.
 
+The example under fixtures/official/ is the workshop 3 cross-VM checkout
+contract (CrossVmCheckout.sol, SPDX MIT in the file) from the same
+repository, copied unchanged. The source commit and path are recorded in
+fixtures/official/README.md.
+
 Sisir parses Solidity with:
 
   @solidity-parser/parser
