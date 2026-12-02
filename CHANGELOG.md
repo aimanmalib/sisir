@@ -6,12 +6,6 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
-### Changed
-
-- The README, decision 0018 and the evidence say that QoreX's key registration (`68B9034D…`) is signed classically by
-  design: the ML-DSA-87 key is not on chain until that transaction puts it there. Every later transaction carries the
-  hybrid signature. Accounts and contract addresses in the playground's lists open the testnet explorer.
-
 ## [1.2.2] - 2026-12-02
 
 ### Added
@@ -26,6 +20,9 @@ contract is a new deployment, listed here with its new address.
 
 ### Changed
 
+- The README, decision 0018 and the evidence say that QoreX's key registration (`68B9034D…`) is signed classically by
+  design: the ML-DSA-87 key is not on chain until that transaction puts it there. Every later transaction carries the
+  hybrid signature. Accounts and contract addresses in the playground's lists open the testnet explorer.
 - S003 no longer reports a call that reads only the key bytes when the same function has already checked
   `registered` and `possessionProven` for the same account (its own call, or a same-file helper that reverts or
   whose answer is required). A check of another account, or one in another transaction, still counts as missing; why
