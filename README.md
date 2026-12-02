@@ -115,6 +115,10 @@ the chain, the contract or a nonce. S003 is the key check the notes list as fixe
 notes are general Solidity issues, which I leave to other tools. `test/workshop.test.ts` checks these numbers and the
 file hashes on every run.
 
+Sisir also ran over every Solidity file in the official examples repository: 10 files, and the only findings are the
+two on the workshop 2 draft. The cross-VM checkout from workshop 3 is clean, and the playground offers it as an
+example. [`docs/official-examples.md`](docs/official-examples.md) has the table and the command.
+
 ## The playground
 
 [sisir.sasateguh.com](https://sisir.sasateguh.com) runs the same rule engine as the CLI, bundled for the browser. It
@@ -211,7 +215,7 @@ recent anchors, each marked "Signature checked on chain by pqcVerify"
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 159 | every rule on its fixtures, the workshop vault, Sisir on its own two contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
+| CLI and rules (vitest) | 163 | every rule on its fixtures, the workshop vault, the official workshop 3 cross-VM example, Sisir on its own two contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
 | Playground (vitest) | 36 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes |
 | Playground end to end (Playwright) | 8 | the signed reports panel in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
