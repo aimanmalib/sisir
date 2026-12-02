@@ -39,8 +39,11 @@ Every hash below is in full and opens the testnet explorer.
 | Code on chain = this repo's Foundry build | SisirLedger `0xbb0973b47bfe5fd5dd398d63163c90e925a42749ca69d76266be8cad697a282d`, SisirSeal `0x51bd75b9d6305e9f870828ce5181a45faa584a62e2e6ef8c107060b4664de7ab`, SisirSealV2 `0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e` (keccak of runtime code; compare `cast code` with `forge inspect … deployedBytecode`) |
 | Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
 
-**Testing with your own QoreX:** a fresh account has no ML-DSA-87 key yet. Press **Register my key** first (1 uqor to
-yourself), then **Anchor this report**. You need about 0.25 testnet QOR from the faucet in QoreX.
+**Testing with your own QoreX:** a fresh account has no ML-DSA-87 key yet, and the page says so before anything is
+sent. The proven way: send any amount from inside QoreX first (that is how the real run above registered its key,
+`5D759164…`), then press **Anchor this report**. The page also offers **Register my key** (1 uqor to yourself); that
+button is tested with the official QoreX test wallet only, so if QoreX shows no popup for it, use the send from inside
+QoreX. Fees: about 0.15 testnet QOR for an anchor, 0.18 for a QoreSign seal, and a little for the key step.
 
 ## Try it
 
@@ -264,7 +267,7 @@ The message format is tested against the official QoreSign test vectors in Found
 The runtime code on chain hashes to `0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e`, the same as
 the Foundry build. Everything is in [`evidence/seal-v2.json`](evidence/seal-v2.json). That seal was signed by the
 official QoreX test wallet, not by the QoreX extension; a QoreX build that still refuses `signArbitrary` gets a plain
-message in the panel, and anchoring is unaffected. The playground lists these seals under "Signed in QoreX".
+message in the panel, and anchoring is unaffected. The playground lists these seals under "Signed with QoreSign (signArbitrary)".
 
 ## Tests
 
@@ -304,8 +307,9 @@ could spend that one-transaction window on a false anchor (no funds at risk). Th
   block 11146722, with `pqc_hybrid_verify status=verified`. The automated tests use the official QoreX test wallet
   against a fake chain. "Sign and seal with QoreX" (SisirSealV2) has so far been signed only by that test wallet.
 - **A fresh QoreX account** has no ML-DSA-87 key on chain, and QoreX 0.4.6 checks a contract call before it registers
-  the key, so the call cannot run. The page notices and offers **Register my key** (1 uqor to yourself; QoreX
-  registers the key first), then you anchor again. Sending any amount from inside QoreX does the same
+  the key, so the call cannot run. The page notices before anything is sent. A send of any amount from inside QoreX registers the key (measured,
+  `5D759164…`); the page's **Register my key** button (1 uqor to yourself) does the same with the official QoreX test
+  wallet but has not yet been run with the real extension
   ([decision 0018](docs/decisions/0018-register-the-key-before-the-first-anchor.md)).
 - QoreX uses different accounts for the Native and EVM lanes. The ledger records a Native anchor for the EVM form of
   the Native account, and the page shows which address that is.
@@ -371,6 +375,7 @@ akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam r
 dengan `signArbitrary`, dan kontrak menyemaknya dengan `pqcVerify`. Di testnet, laluan itu ditandatangani oleh dompet ujian
 rasmi QoreX, bukan sambungan QoreX sebenar. Sauh dari sambungan QoreX sebenar (0.4.6) sudah berjaya pada 2 Disember 2026
 (tx `1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`, blok 11146722). Akaun QoreX yang baharu belum ada
-kunci ML-DSA-87 di rantaian: laman meminta anda menekan "Daftar kunci saya" (1 uqor kepada diri sendiri) dahulu, kemudian
-sauh sekali lagi. Model ancaman ada dalam [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Dokumentasi lain dalam repositori ini dalam
+kunci ML-DSA-87 di rantaian, dan laman memberitahu anda sebelum apa-apa dihantar. Cara yang terbukti: hantar apa-apa
+jumlah dari dalam QoreX dahulu, kemudian sauh. Butang "Daftar kunci saya" (1 uqor kepada diri sendiri) baru diuji dengan
+dompet ujian rasmi QoreX sahaja. Model ancaman ada dalam [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

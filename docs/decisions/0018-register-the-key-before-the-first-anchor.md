@@ -38,10 +38,11 @@ block 11146722.
 
 ## Consequences
 
-- A judge with a fresh QoreX account sees why nothing happened and one button that fixes it.
-- The "Register my key" send itself has not yet been run from the real QoreX extension on a fresh account. The
-  e2e suite runs it with the wallet mock; the real wallet's own send (`5D759164…`) shows the same order: key
-  registration, then the transaction.
+- A judge with a fresh QoreX account sees why, before anything is sent, and two ways out: a send of any amount from
+  inside QoreX (measured: that is how `5D759164…` registered the key), or the page's "Register my key".
+- The "Register my key" send has not yet been run from the real QoreX extension on a fresh account; it is a dApp
+  request, and whether QoreX 0.4.6 registers the key before a dApp's bank send is not measured. The e2e suite runs it
+  with the wallet mock. The README and the page therefore name the send from inside QoreX as the proven way.
 - The key step costs about 0.06 QOR (400,000 gas at 0.15 uqor per gas) plus QoreX's own registration transaction.
 
 ## How to undo

@@ -125,7 +125,7 @@
     "anchoredNoBlock": "Anchored.",
     "noQorex": "QoreX is not in this browser yet: Connect QoreX shows where to get it. This is the main route. A wallet without QoreX's Native lane anchors through an EVM window instead, in three steps.",
     "registerKey": "Register my key",
-    "keyHint": "First, one small transaction to yourself ({amount} {denom} plus the fee). QoreX registers your ML-DSA-87 key on chain just before it. Then anchor again. Sending any amount from inside QoreX does the same.",
+    "keyHint": "Register your ML-DSA-87 key first. The sure way: send any amount from inside QoreX, which registers the key before its first transaction. Or try this button: {amount} {denom} to yourself, sent through the page. Then anchor again.",
     "keyDone": "Your ML-DSA-87 key is registered. Anchor the report again.",
     "nativeAccount": "The ledger records it for {account}, the EVM form of your QoreX account.",
     "tx": "Transaction {hash}",
@@ -178,7 +178,7 @@
     "sealed": "Sealed in block {block}.",
     "sealedNoBlock": "Sealed.",
     "signedAs": "Signed by {account} with nonce {nonce}.",
-    "title": "Signed in QoreX",
+    "title": "Signed with QoreSign (signArbitrary)",
     "error": {
       "rejected": "You declined in the wallet. Nothing was sent.",
       "notInstalled": "QoreX is not in this browser. Install it from qorechain.io/qorex, then reload this page.",

@@ -6,6 +6,12 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Changed
+
+- Dates on the page are in UTC and say so. The QoreSign list is now called "Signed with QoreSign (signArbitrary)": no
+  seal in it was signed by the QoreX extension yet. The key step's text and the README name a send from inside QoreX
+  as the proven way to register a fresh account's key; "Register my key" is tested with the QoreX test wallet only.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

@@ -125,7 +125,7 @@
     "anchoredNoBlock": "Disauhkan.",
     "noQorex": "QoreX belum ada dalam pelayar ini: Sambung QoreX menunjukkan di mana untuk mendapatkannya. Ini laluan utama. Dompet tanpa lorong Native QoreX menyauh melalui EVM window, dalam tiga langkah.",
     "registerKey": "Daftar kunci saya",
-    "keyHint": "Mula-mula, satu transaksi kecil kepada diri sendiri ({amount} {denom} campur yuran). QoreX mendaftarkan kunci ML-DSA-87 anda di rantai sejurus sebelumnya. Kemudian sauh sekali lagi. Menghantar apa-apa jumlah dari dalam QoreX pun sama.",
+    "keyHint": "Daftarkan kunci ML-DSA-87 anda dahulu. Cara yang pasti: hantar apa-apa jumlah dari dalam QoreX, yang mendaftarkan kunci sebelum transaksi pertamanya. Atau cuba butang ini: {amount} {denom} kepada diri sendiri, dihantar melalui laman. Kemudian sauh sekali lagi.",
     "keyDone": "Kunci ML-DSA-87 anda sudah berdaftar. Sauh laporan ini sekali lagi.",
     "nativeAccount": "Lejar merekodkannya untuk {account}, bentuk EVM akaun QoreX anda.",
     "tx": "Transaksi {hash}",
@@ -178,7 +178,7 @@
     "sealed": "Dimeterai dalam blok {block}.",
     "sealedNoBlock": "Dimeterai.",
     "signedAs": "Ditandatangani oleh {account} dengan nonce {nonce}.",
-    "title": "Ditandatangani dalam QoreX",
+    "title": "Ditandatangani dengan QoreSign (signArbitrary)",
     "error": {
       "rejected": "Anda menolak dalam dompet. Tiada apa-apa dihantar.",
       "notInstalled": "QoreX tiada dalam pelayar ini. Pasang dari qorechain.io/qorex, kemudian muat semula halaman ini.",

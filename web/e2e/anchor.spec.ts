@@ -92,6 +92,7 @@ async function anchorsThroughNative(page: Page, profile: Profile) {
   expect(chain.anchors[0]?.findings).toBe(2);
   const recent = page.getByRole("region", { name: "Recent anchors" });
   await expect(recent.locator("code").first()).toHaveAttribute("title", reportHash ?? "");
+  await expect(recent.getByText(/ UTC$/).first()).toBeVisible();
   expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
 }
 

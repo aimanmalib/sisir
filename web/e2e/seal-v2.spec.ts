@@ -51,7 +51,7 @@ test("QoreX signs the report and SisirSealV2 accepts the ML-DSA-87 signature", a
   expect(chain.refused).toBe(0);
   expect(sealTxs(chain.nativeTxs)).toHaveLength(1);
 
-  const list = page.getByRole("region", { name: "Signed in QoreX" });
+  const list = page.getByRole("region", { name: "Signed with QoreSign (signArbitrary)" });
   await expect(list.locator("code.recent__hash").first()).toHaveAttribute("title", reportHash ?? "");
   await expect(list.getByText("Signature checked on chain by pqcVerify")).toBeVisible();
   expect(chain.unknown, "JSON-RPC methods the fake chain did not answer").toEqual([]);
@@ -92,5 +92,5 @@ test("the seal panel in Bahasa Melayu", async ({ page }) => {
   await page.goto("/?lang=ms");
   const panel = page.getByRole("region", { name: "Tandatangani laporan dengan kunci kuantum anda" });
   await expect(panel.getByRole("button", { name: "Tandatangan dan meterai dengan QoreX" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Ditandatangani dalam QoreX" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ditandatangani dengan QoreSign (signArbitrary)" })).toBeVisible();
 });

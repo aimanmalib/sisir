@@ -11,8 +11,8 @@ account ‖ nonce ‖ report). Only a script holding the key can make that signa
 the ML-DSA-87 key. QoreSign message-signing-v1 (status stable, `qorechain/qoresign` `spec/message-signing-v1.md`) says
 every ML-DSA-87 signature an account makes starts with a domain of its own, and that a wallet must never sign raw bytes
 without one. For `signArbitrary(chainId, signer, data)` the ML-DSA-87 part is
-`ML-DSA-87.Sign(sk, "qorechain-msg-v1|" + chainId + "|" ‖ data)`. The QoreX extension signs this way
-(QoreX 0.4.6); the published test double `@qorechain/qorex-wallet-mock@0.1.0` does it in its `planned` profile and
+`ML-DSA-87.Sign(sk, "qorechain-msg-v1|" + chainId + "|" ‖ data)`. The specification says QoreX signs this way; I have
+not yet seen a signature from the QoreX extension itself. The published test double `@qorechain/qorex-wallet-mock@0.1.0` does it in its `planned` profile and
 refuses it in `current` ("signArbitrary not yet supported").
 
 ## Decision
@@ -31,7 +31,7 @@ refuses it in `current` ("signArbitrary not yet supported").
   `components/SignSeal.tsx`): read `isQuantumReady`, `sealData`, `nonces`; `signArbitrary`; take `pq.signature`;
   simulate `anchorSigned` (the precompiles run in the simulation, so a bad signature is explained before the wallet is
   asked to send); send one `MsgCrossVMCall` into `anchorSigned` with `signAndBroadcast`, as the Native anchor does
-  (decision 0015). A second list, "Signed in QoreX", reads v2. Both languages.
+  (decision 0015). A second list, "Signed with QoreSign (signArbitrary)", reads v2 (renamed from "Signed in QoreX" on 2 December: no seal in it was signed by the extension yet). Both languages.
 - `scripts/testnet/seal-v2.ts` (`npm run seal-v2 -- deploy | run`) deploys v2 from the project account and runs the
   page's own module on the testnet with the QoreX mock in profile `planned` on the walletRun account; then it reads
   four refusals with `eth_call`: replayed, forged (one byte), keyless account, and the project key signing the data

@@ -24,7 +24,7 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
     query: { enabled: seal !== null },
   });
   if (seal === null) return null;
-  const date = new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const date = new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
   let body;
   if (isError) body = <p className="recent__note">{t('seal.error')}</p>;
@@ -54,7 +54,7 @@ export function SignedSeals({ seal, version = 'v1' }: { seal: `0x${string}` | nu
               </span>
             </span>
             <time className="recent__time" dateTime={new Date(Number(s.timestamp) * 1000).toISOString()}>
-              {date.format(new Date(Number(s.timestamp) * 1000))}
+              {`${date.format(new Date(Number(s.timestamp) * 1000))} UTC`}
             </time>
           </li>
         ))}

@@ -16,7 +16,7 @@ export function RecentAnchors({ ledger }: { ledger: `0x${string}` | null }) {
     chainId: appChainId,
     query: { enabled: ledger !== null },
   });
-  const date = new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const date = new Intl.DateTimeFormat(lang === 'ms' ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
   let body;
   if (ledger === null) body = <p className="recent__note">{t('anchor.recentEmpty')}</p>;
@@ -43,7 +43,7 @@ export function RecentAnchors({ ledger }: { ledger: `0x${string}` | null }) {
               </span>
             </span>
             <time className="recent__time" dateTime={new Date(Number(a.timestamp) * 1000).toISOString()}>
-              {date.format(new Date(Number(a.timestamp) * 1000))}
+              {`${date.format(new Date(Number(a.timestamp) * 1000))} UTC`}
             </time>
           </li>
         ))}
