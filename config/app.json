@@ -37,6 +37,10 @@
       {
         "id": "workshop-fixed",
         "file": "fixtures/workshop/QDayVault_v1_fixed.sol"
+      },
+      {
+        "id": "workshop3-crossvm",
+        "file": "fixtures/official/CrossVmCheckout.sol"
       }
     ]
   },

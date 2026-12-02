@@ -30,7 +30,8 @@
   },
   "sample": {
     "workshop-draft": "Workshop vault, draft",
-    "workshop-fixed": "Workshop vault, fixed"
+    "workshop-fixed": "Workshop vault, fixed",
+    "workshop3-crossvm": "Workshop 3 cross-VM checkout"
   },
   "sheet": {
     "label": "Source",

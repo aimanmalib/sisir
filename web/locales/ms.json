@@ -30,7 +30,8 @@
   },
   "sample": {
     "workshop-draft": "Vault bengkel, draf",
-    "workshop-fixed": "Vault bengkel, dibaiki"
+    "workshop-fixed": "Vault bengkel, dibaiki",
+    "workshop3-crossvm": "Pembayaran cross-VM bengkel 3"
   },
   "sheet": {
     "label": "Sumber",
