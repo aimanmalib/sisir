@@ -52,6 +52,27 @@
         "block": 11146210
       },
       "next_message_differs": true
+    },
+    {
+      "what": "Sign and seal with QoreX from the live page, signed by the real QoreX extension",
+      "signer": "QoreX 0.4.6 extension (signArbitrary), Account 2 of the test wallet; see evidence/qorex-real.json fresh_account_run",
+      "recorded_at": "2026-12-02T17:07:52Z",
+      "seal": "0x84d802687550fc0e9e585bbe3f3cf4d85acd4688",
+      "account": {
+        "native": "qor1lc7vwczrk3eaef9t36px43msu5sdm4zcn58k2d",
+        "evm": "0xfe3cc76043b473dca4ab8e826ac770e520ddd458"
+      },
+      "report": {
+        "file": "QDayVault_v0_buggy.sol (the playground's default sample)",
+        "findings": 2
+      },
+      "signed": {
+        "data": "0xff6ca3d5e8ce8765e876bfcef97234758e87baee692ab73e26071f10098b1d39",
+        "nonce": "0"
+      },
+      "cosmos_tx": "21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833",
+      "height": 11157933,
+      "code": 0
     }
   ],
   "refusals": [

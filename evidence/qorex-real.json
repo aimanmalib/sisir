@@ -56,5 +56,70 @@
     "at": "2026-12-02T14:35Z",
     "how": "GET https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<hash>: code 0, message types, extension options and pqc events as listed"
   },
-  "found_issue_fixed_by": "docs/decisions/0018-register-the-key-before-the-first-anchor.md"
+  "found_issue_fixed_by": "docs/decisions/0018-register-the-key-before-the-first-anchor.md",
+  "fresh_account_run": {
+    "what": "A fresh QoreX account, end to end on the live page: Register my key, Anchor this report, Sign and seal with QoreX (SisirSealV2)",
+    "recorded_at": "2026-12-02T17:06:52Z/17:07:52Z",
+    "wallet": "QoreX 0.4.6 extension (Web Store id cflpnggbnnifibblifgbeobogdpfjpcg), Account 2 of the test wallet, never used on chain before",
+    "account": {
+      "native": "qor1lc7vwczrk3eaef9t36px43msu5sdm4zcn58k2d",
+      "evm": "0xfe3cc76043b473dca4ab8e826ac770e520ddd458",
+      "pqc_key_before": "none (GET /qorechain/pqc/v1/account \u2192 found:false)"
+    },
+    "funding": {
+      "tx": "53D33A261F76B3183A1D431BE6958616AF1353E941985A6F0ECA53ACF28908AA",
+      "amount": "2 QOR"
+    },
+    "steps": [
+      {
+        "step": "Anchor this report, before the key",
+        "result": "page alert 'This QoreX account has no ML-DSA-87 key on chain yet ... Nothing was sent.'; no wallet prompt, no transaction"
+      },
+      {
+        "step": "QoreX's own key registration, sent by QoreX before the page's send",
+        "tx": "68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B",
+        "height": 11157892,
+        "message": "/qorechain.pqc.v1.MsgRegisterPQCKeyV2",
+        "code": 0,
+        "explorer": "https://explore.qore.network/tx/68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B?network=testnet"
+      },
+      {
+        "step": "Register my key: QoreX prompt 'wants to send 1uqor to <self>', fee 0.06 QOR, approved",
+        "tx": "DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54",
+        "height": 11157895,
+        "message": "/cosmos.bank.v1beta1.MsgSend",
+        "extension": "/qorechain.pqc.v1.PQCHybridSignature",
+        "pqc_hybrid_verify": "verified",
+        "code": 0,
+        "explorer": "https://explore.qore.network/tx/DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54?network=testnet"
+      },
+      {
+        "step": "Anchor this report: QoreX prompt MsgCrossVMCall \u2192 SisirLedger, approved; page 'Anchored in block 11157911. ML-DSA-87 layer: present'",
+        "tx": "AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E",
+        "height": 11157911,
+        "gas_used": 448222,
+        "message": "/qorechain.crossvm.v1.MsgCrossVMCall",
+        "extension": "/qorechain.pqc.v1.PQCHybridSignature",
+        "pqc_hybrid_verify": "verified",
+        "crossvm_response": "executed",
+        "code": 0,
+        "explorer": "https://explore.qore.network/tx/AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E?network=testnet"
+      },
+      {
+        "step": "Sign and seal with QoreX: prompt 1 'asks you to sign a message ... on qorechain-diana' (signArbitrary, data 0xff6ca3d5\u20268b1d39), prompt 2 MsgCrossVMCall \u2192 SisirSealV2.anchorSigned; page 'Sealed in block 11157933 ... Signature checked on chain by pqcVerify ... nonce 0'",
+        "tx": "21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833",
+        "height": 11157933,
+        "gas_used": 742758,
+        "message": "/qorechain.crossvm.v1.MsgCrossVMCall",
+        "extension": "/qorechain.pqc.v1.PQCHybridSignature",
+        "pqc_hybrid_verify": "verified (algorithm dilithium5 = ML-DSA-87)",
+        "crossvm_response": "executed",
+        "sisirSealV2_nonce_after": "1",
+        "code": 0,
+        "explorer": "https://explore.qore.network/tx/21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833?network=testnet"
+      }
+    ],
+    "checked": "2026-12-02T17:15Z via GET https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<hash> and eth_call nonces/isQuantumReady on evm-testnet.qore.host",
+    "screenshots": "kept outside the repo (s1-04 \u2026 s1-10)"
+  }
 }

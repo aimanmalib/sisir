@@ -6,6 +6,13 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Added
+
+- Evidence of a fresh account in the real QoreX extension (0.4.6) running the whole page on the testnet: QoreX's key
+  registration `68B9034D…`, "Register my key" `DAD4C52A…`, the anchor `AD459E99…` and a QoreSign seal accepted by
+  SisirSealV2 `21C47581…` (`evidence/qorex-real.json`, `evidence/seal-v2.json`). The README, decisions 0017 and 0018
+  and the key step's text now state this as measured.
+
 ## [1.2.1] - 2026-12-02
 
 ### Documentation

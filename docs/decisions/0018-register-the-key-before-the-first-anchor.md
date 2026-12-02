@@ -40,9 +40,12 @@ block 11146722.
 
 - A judge with a fresh QoreX account sees why, before anything is sent, and two ways out: a send of any amount from
   inside QoreX (measured: that is how `5D759164…` registered the key), or the page's "Register my key".
-- The "Register my key" send has not yet been run from the real QoreX extension on a fresh account; it is a dApp
-  request, and whether QoreX 0.4.6 registers the key before a dApp's bank send is not measured. The e2e suite runs it
-  with the wallet mock. The README and the page therefore name the send from inside QoreX as the proven way.
+- Measured with the real QoreX extension on 2 December 2026, 17:06 UTC, on an account never used before: the page
+  stopped before the wallet; "Register my key" brought up the QoreX prompt "wants to send 1uqor to <self>" (fee 0.06
+  QOR); QoreX sent its own `MsgRegisterPQCKeyV2` (`68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B`,
+  block 11157892) and then the send (`DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54`); the anchor
+  that followed ran (`AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E`). So QoreX 0.4.6 does register
+  the key before a dApp's bank send; only contract calls are simulated first (`evidence/qorex-real.json`).
 - The key step costs about 0.06 QOR (400,000 gas at 0.15 uqor per gas) plus QoreX's own registration transaction.
 
 ## How to undo

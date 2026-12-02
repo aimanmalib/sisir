@@ -33,7 +33,8 @@ official AI auditor. It does not replace an audit.
 |---|---|
 | Starts from `create-qorechain-dapp` | first commit of `web/` [`25dbb74`](https://github.com/aimanmalib/sisir/commit/25dbb74) is its unchanged output ([the command](#the-playground), [decision 0003](docs/decisions/0003-web-scaffold.md)) |
 | QoreX integration | connect with `@qorechain/qorex-rainbowkit` ([`web/src/wagmi.ts:15`](web/src/wagmi.ts)); Native anchor with `qorexSignAndBroadcast` ([`web/src/anchor/nativeAnchor.ts:46`](web/src/anchor/nativeAnchor.ts)); QoreSign `signArbitrary` ([`web/src/anchor/sealV2.ts:98`](web/src/anchor/sealV2.ts)) |
-| **Real QoreX extension, on the live page** | QoreX 0.4.6 anchor [`1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`](https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet), block 11146722, `MsgCrossVMCall` + `PQCHybridSignature`, `pqc_hybrid_verify status=verified`; QoreX's own key registration [`5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F`](https://explore.qore.network/tx/5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F?network=testnet) ([`evidence/qorex-real.json`](evidence/qorex-real.json)) |
+| **Real QoreX extension, fresh account, end to end** | QoreX 0.4.6, an account never used before, on the live page: QoreX's key registration [`68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B`](https://explore.qore.network/tx/68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B?network=testnet) (block 11157892) → **Register my key** [`DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54`](https://explore.qore.network/tx/DAD4C52A007442BC3EB1FBFB461C58D0CA3B6BB58C8BE2AA8D27628C03BDDC54?network=testnet) → **Anchor** [`AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E`](https://explore.qore.network/tx/AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E?network=testnet) (block 11157911) → **Sign and seal** with `signArbitrary`, checked by `pqcVerify` in SisirSealV2 [`21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833`](https://explore.qore.network/tx/21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833?network=testnet) (block 11157933). Each: code 0, `PQCHybridSignature`, `pqc_hybrid_verify status=verified` ([`evidence/qorex-real.json`](evidence/qorex-real.json) `fresh_account_run`) |
+| **Real QoreX extension, first run** | QoreX 0.4.6 anchor [`1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`](https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet), block 11146722, `MsgCrossVMCall` + `PQCHybridSignature`, `pqc_hybrid_verify status=verified`; QoreX's own key registration [`5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F`](https://explore.qore.network/tx/5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F?network=testnet) ([`evidence/qorex-real.json`](evidence/qorex-real.json)) |
 | ML-DSA-87 key registration with proof of possession | project account [`623FAF6DB62E932F0555F5C8C9BF0919152512636541CF08DCB9E82F10D5E861`](https://explore.qore.network/tx/623FAF6DB62E932F0555F5C8C9BF0919152512636541CF08DCB9E82F10D5E861?network=testnet), block 10607084, `MsgRegisterPQCKeyV2` |
 | Hybrid-signed transactions | EVM window `MsgOpenEVMWindow` [`A16A3BC1071F757CD5AD75E0133443CC7A6849FA0F11D8E6AADF1CAD432CF8A7`](https://explore.qore.network/tx/A16A3BC1071F757CD5AD75E0133443CC7A6849FA0F11D8E6AADF1CAD432CF8A7?network=testnet); wallet-native anchor (test wallet) [`D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26`](https://explore.qore.network/tx/D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26?network=testnet); QoreSign seal [`1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF`](https://explore.qore.network/tx/1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF?network=testnet) |
 | Contracts on the testnet | SisirLedger [`0xd457db8651842898ca63784dfc006b6d85dacc50`](https://explore.qore.network/address/0xd457db8651842898ca63784dfc006b6d85dacc50?network=testnet) · SisirSeal [`0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`](https://explore.qore.network/address/0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69?network=testnet) · SisirSealV2 [`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`](https://explore.qore.network/address/0x84d802687550fc0e9e585bbe3f3cf4d85acd4688?network=testnet) |
@@ -44,10 +45,8 @@ official AI auditor. It does not replace an audit.
 | Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
 
 **Testing with your own QoreX:** a fresh account has no ML-DSA-87 key yet, and the page says so before anything is
-sent. The proven way: send any amount from inside QoreX first (that is how the real run above registered its key,
-`5D759164…`), then press **Anchor this report**. The page also offers **Register my key** (1 uqor to yourself); that
-button is tested with the official QoreX test wallet only, so if QoreX shows no popup for it, use the send from inside
-QoreX. Fees: about 0.15 testnet QOR for an anchor, 0.18 for a QoreSign seal, and a little for the key step.
+sent. Press **Register my key** (1 uqor to yourself; QoreX registers the key first, measured above), then **Anchor this
+report**, then **Sign and seal with QoreX**. Sending any amount from inside QoreX also registers the key. Fees: about 0.15 testnet QOR for an anchor, 0.18 for a QoreSign seal, and a little for the key step.
 
 ## Try it
 
@@ -270,7 +269,8 @@ The message format is tested against the official QoreSign test vectors in Found
 
 The runtime code on chain hashes to `0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e`, the same as
 the Foundry build. Everything is in [`evidence/seal-v2.json`](evidence/seal-v2.json). That seal was signed by the
-official QoreX test wallet, not by the QoreX extension; a QoreX build that still refuses `signArbitrary` gets a plain
+official QoreX test wallet. On 2 December at 17:07 UTC the real QoreX extension (0.4.6) signed one from the live page:
+[`21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833`](https://explore.qore.network/tx/21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833?network=testnet), block 11157933, nonce 0 → 1 (both in `evidence/seal-v2.json`). A QoreX build that still refuses `signArbitrary` gets a plain
 message in the panel, and anchoring is unaffected. The playground lists these seals under "Signed with QoreSign (signArbitrary)".
 
 ## Tests
@@ -308,13 +308,13 @@ could spend that one-transaction window on a false anchor (no funds at risk). Th
 - QoreX does not sign EVM transactions yet, so the playground anchors from QoreX's Native lane. On 2 December 2026 the
   real QoreX extension (0.4.6) anchored from the live page:
   [`1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`](https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet),
-  block 11146722, with `pqc_hybrid_verify status=verified`. The automated tests use the official QoreX test wallet
-  against a fake chain. "Sign and seal with QoreX" (SisirSealV2) has so far been signed only by that test wallet.
+  block 11146722, with `pqc_hybrid_verify status=verified`. At 17:06–17:07 UTC a fresh
+  QoreX account ran the whole page: key step, anchor and QoreSign seal (the judges' table above). The automated tests
+  use the official QoreX test wallet against a fake chain.
 - **A fresh QoreX account** has no ML-DSA-87 key on chain, and QoreX 0.4.6 checks a contract call before it registers
-  the key, so the call cannot run. The page notices before anything is sent. A send of any amount from inside QoreX registers the key (measured,
-  `5D759164…`); the page's **Register my key** button (1 uqor to yourself) does the same with the official QoreX test
-  wallet but has not yet been run with the real extension
-  ([decision 0018](docs/decisions/0018-register-the-key-before-the-first-anchor.md)).
+  the key, so the call cannot run. The page notices before anything is sent. Its **Register my key** button (1 uqor to yourself) makes QoreX
+  register the key first (measured with the real extension, `68B9034D…` then `DAD4C52A…`); a send of any amount from
+  inside QoreX does the same (`5D759164…`) ([decision 0018](docs/decisions/0018-register-the-key-before-the-first-anchor.md)).
 - QoreX uses different accounts for the Native and EVM lanes. The ledger records a Native anchor for the EVM form of
   the Native account, and the page shows which address that is.
 - The Native anchor's gas limit is 1,000,000 (`anchor.nativeAnchorGas` in `config/app.json`), and the fee is the
@@ -380,10 +380,10 @@ kontrak itu sendiri menyemak tandatangan dengan `pqcVerify` atas mesej yang teri
 akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam rantaian oleh pqcVerify". Kontrak ketiga, SisirSealV2
 (`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`), menerima tandatangan dalam format mesej QoreSign
 (`qorechain-msg-v1|`), jadi butang "Tandatangan dan meterai dengan QoreX" di laman meminta QoreX menandatangani laporan
-dengan `signArbitrary`, dan kontrak menyemaknya dengan `pqcVerify`. Di testnet, laluan itu ditandatangani oleh dompet ujian
-rasmi QoreX, bukan sambungan QoreX sebenar. Sauh dari sambungan QoreX sebenar (0.4.6) sudah berjaya pada 2 Disember 2026
-(tx `1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`, blok 11146722). Akaun QoreX yang baharu belum ada
-kunci ML-DSA-87 di rantaian, dan laman memberitahu anda sebelum apa-apa dihantar. Cara yang terbukti: hantar apa-apa
-jumlah dari dalam QoreX dahulu, kemudian sauh. Butang "Daftar kunci saya" (1 uqor kepada diri sendiri) baru diuji dengan
-dompet ujian rasmi QoreX sahaja. Model ancaman ada dalam [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Dokumentasi lain dalam repositori ini dalam
+dengan `signArbitrary`, dan kontrak menyemaknya dengan `pqcVerify`. Pada 2 Disember 2026 (17:06–17:07 UTC) sambungan QoreX
+sebenar (0.4.6), dengan akaun yang belum pernah digunakan, menjalankan seluruh laman: "Daftar kunci saya" (QoreX mendaftar
+kunci ML-DSA-87 dahulu, tx `68B9034DC75DE8DF41497F7233DC5AF5BBC068E0F21C72B17E6E08D6B3C6FF2B`), sauh
+(tx `AD459E994A2BA1538FE9E44077C3872C1D93CABAEFFE59E899E0A827FA6B394E`) dan meterai QoreSign yang disemak `pqcVerify`
+(tx `21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833`). Akaun QoreX yang baharu belum ada kunci di
+rantaian: laman memberitahu anda sebelum apa-apa dihantar, kemudian tekan "Daftar kunci saya". Model ancaman ada dalam [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

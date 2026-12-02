@@ -12,7 +12,7 @@ the ML-DSA-87 key. QoreSign message-signing-v1 (status stable, `qorechain/qoresi
 every ML-DSA-87 signature an account makes starts with a domain of its own, and that a wallet must never sign raw bytes
 without one. For `signArbitrary(chainId, signer, data)` the ML-DSA-87 part is
 `ML-DSA-87.Sign(sk, "qorechain-msg-v1|" + chainId + "|" ‖ data)`. The specification says QoreX signs this way; I have
-not yet seen a signature from the QoreX extension itself. The published test double `@qorechain/qorex-wallet-mock@0.1.0` does it in its `planned` profile and
+since seen it from the QoreX extension itself: on 2 December 2026 at 17:07 UTC QoreX 0.4.6 signed a seal on the live page that SisirSealV2 accepted (`21C47581CD1FC9938F035BEF829279A1F5F9EFC2DDAB4F350252F5049706E833`, block 11157933). The published test double `@qorechain/qorex-wallet-mock@0.1.0` does it in its `planned` profile and
 refuses it in `current` ("signArbitrary not yet supported").
 
 ## Decision
