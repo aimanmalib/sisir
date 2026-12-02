@@ -1,0 +1,60 @@
+{
+  "wallet": {
+    "name": "QoreX",
+    "version": "0.4.6",
+    "source": "Chrome Web Store id cflpnggbnnifibblifgbeobogdpfjpcg (link on qorechain.io/qorex), CRX loaded unpacked in Playwright Chromium",
+    "account_native": "qor10ws822lk0lqvnp4w9uzauhsvdvaks3t33nr9wr",
+    "account_evm_form": "0x7ba0752bf67fc0c986ae2f05de5e0c6b3b684571",
+    "account_note": "a fresh test wallet made for this run, not the owner's wallet",
+    "network": "qorechain-diana (testnet); switched in QoreX by tapping the version label 7 times (developer mode), then 'Switch to testnet (diana)'"
+  },
+  "setup_txs": [
+    {
+      "what": "testnet QOR from the funding account",
+      "tx": "6FC7A5E10699CCA00324D207F91B1B9692CAF3240C4CD67A3AED66B022F3F23B",
+      "explorer": "https://explore.qore.network/tx/6FC7A5E10699CCA00324D207F91B1B9692CAF3240C4CD67A3AED66B022F3F23B?network=testnet"
+    },
+    {
+      "what": "ML-DSA-87 key registration, sent by QoreX itself before its first send",
+      "tx": "5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F",
+      "height": 11146634,
+      "explorer": "https://explore.qore.network/tx/5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F?network=testnet",
+      "message": "/qorechain.pqc.v1.MsgRegisterPQCKeyV2"
+    },
+    {
+      "what": "1 QOR send from QoreX (hybrid)",
+      "tx": "64BD18E48C99B1991A01A6625505055960614C8620BC3D86DD46ECA8CE5B526A",
+      "height": 11146637,
+      "explorer": "https://explore.qore.network/tx/64BD18E48C99B1991A01A6625505055960614C8620BC3D86DD46ECA8CE5B526A?network=testnet"
+    }
+  ],
+  "recorded_at": "2026-12-02",
+  "method": "Playwright recordVideo 1920x1080 under Xvfb; each QoreX approval popup is a separate page recording spliced in order",
+  "app": "https://sisir.sasateguh.com",
+  "steps": [
+    "Connect QoreX (RainbowKit modal, QoreX) -> QoreX popup 'wants to connect' -> Connect",
+    "Anchor this report -> QoreX popup 'requests a signature: /qorechain.crossvm.v1.MsgCrossVMCall', target 0xd457db8651842898ca63784dfc006b6d85dacc50, fee 0.15 QOR -> Approve",
+    "Page: 'Anchored in block 11146722. ML-DSA-87 layer: present'; Recent anchors shows account 0x7bA075\u2026684571"
+  ],
+  "tx": {
+    "hash": "1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C",
+    "height": 11146722,
+    "time": "2026-12-02T12:34:16Z",
+    "code": 0,
+    "message": "/qorechain.crossvm.v1.MsgCrossVMCall",
+    "extension": "/qorechain.pqc.v1.PQCHybridSignature",
+    "pqc_signature_bytes": 4627,
+    "events": {
+      "pqc_hybrid_verify": "verified",
+      "crossvm_response": "executed"
+    },
+    "report_hash_prefix": "0xde0006",
+    "explorer": "https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet"
+  },
+  "found_issue": "With a QoreX account that has no ML-DSA-87 key yet, 'Anchor this report' fails before any popup: QoreX simulates the MsgCrossVMCall and the chain reverts (crossvm 14, execution reverted). QoreX does not register the key first for a dApp call. Fixed for this run by sending 1 QOR from QoreX, which registered the key.",
+  "checked": {
+    "at": "2026-12-02T14:35Z",
+    "how": "GET https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<hash>: code 0, message types, extension options and pqc events as listed"
+  },
+  "found_issue_fixed_by": "docs/decisions/0018-register-the-key-before-the-first-anchor.md"
+}

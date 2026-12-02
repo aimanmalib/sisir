@@ -21,6 +21,27 @@ the file and line, one sentence on the problem, one sentence on the fix, and a l
 I built Sisir for Build Before Q-Day: The QoreChain Developer Fest, in the Quantum Pass category. It complements the
 official AI auditor. It does not replace an audit.
 
+## For judges: each Quantum Pass requirement and where to check it
+
+Every hash below is in full and opens the testnet explorer.
+
+| Requirement | Proof |
+|---|---|
+| Starts from `create-qorechain-dapp` | first commit of `web/` [`25dbb74`](https://github.com/aimanmalib/sisir/commit/25dbb74) is its unchanged output ([the command](#the-playground), [decision 0003](docs/decisions/0003-web-scaffold.md)) |
+| QoreX integration | connect with `@qorechain/qorex-rainbowkit` ([`web/src/wagmi.ts:15`](web/src/wagmi.ts)); Native anchor with `qorexSignAndBroadcast` ([`web/src/anchor/nativeAnchor.ts:46`](web/src/anchor/nativeAnchor.ts)); QoreSign `signArbitrary` ([`web/src/anchor/sealV2.ts:98`](web/src/anchor/sealV2.ts)) |
+| **Real QoreX extension, on the live page** | QoreX 0.4.6 anchor [`1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`](https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet), block 11146722, `MsgCrossVMCall` + `PQCHybridSignature`, `pqc_hybrid_verify status=verified`; QoreX's own key registration [`5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F`](https://explore.qore.network/tx/5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F?network=testnet) ([`evidence/qorex-real.json`](evidence/qorex-real.json)) |
+| ML-DSA-87 key registration with proof of possession | project account [`623FAF6DB62E932F0555F5C8C9BF0919152512636541CF08DCB9E82F10D5E861`](https://explore.qore.network/tx/623FAF6DB62E932F0555F5C8C9BF0919152512636541CF08DCB9E82F10D5E861?network=testnet), block 10607084, `MsgRegisterPQCKeyV2` |
+| Hybrid-signed transactions | EVM window `MsgOpenEVMWindow` [`A16A3BC1071F757CD5AD75E0133443CC7A6849FA0F11D8E6AADF1CAD432CF8A7`](https://explore.qore.network/tx/A16A3BC1071F757CD5AD75E0133443CC7A6849FA0F11D8E6AADF1CAD432CF8A7?network=testnet); wallet-native anchor (test wallet) [`D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26`](https://explore.qore.network/tx/D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26?network=testnet); QoreSign seal [`1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF`](https://explore.qore.network/tx/1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF?network=testnet) |
+| Contracts on the testnet | SisirLedger [`0xd457db8651842898ca63784dfc006b6d85dacc50`](https://explore.qore.network/address/0xd457db8651842898ca63784dfc006b6d85dacc50?network=testnet) · SisirSeal [`0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`](https://explore.qore.network/address/0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69?network=testnet) · SisirSealV2 [`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`](https://explore.qore.network/address/0x84d802687550fc0e9e585bbe3f3cf4d85acd4688?network=testnet) |
+| `pqcKeyStatus` / `pqcVerify` in Solidity | [`SisirLedger.sol:65`](contracts/src/SisirLedger.sol) (`isQuantumReady`), [`SisirSeal.sol:95`](contracts/src/SisirSeal.sol) and [`SisirSealV2.sol:105`](contracts/src/SisirSealV2.sol) (`pqcVerify`) |
+| On-chain refusals | keyless anchor `NotQuantumReady` at block 10607871; forged, keyless and replayed seals `BadSignature` / `NotQuantumReady` ([`evidence/testnet.json`](evidence/testnet.json), [`evidence/seal-v2.json`](evidence/seal-v2.json)) |
+| Anchors and seals | anchor 0 [`0xb3befb410e8f3bb490e546494cb9d475d650161776740c0110a0313d88d0f343`](https://explore.qore.network/tx/0xb3befb410e8f3bb490e546494cb9d475d650161776740c0110a0313d88d0f343?network=testnet); seal 0 [`0x19e9c32c065fed4386426afc0c6ba17c73b4c13fc4ac12cc68a1dadba0d9ce1b`](https://explore.qore.network/tx/0x19e9c32c065fed4386426afc0c6ba17c73b4c13fc4ac12cc68a1dadba0d9ce1b?network=testnet); seal 1 [`0x466fdbf7bbf0c3ffd1682274425f66f2a7ab5d18818b67f8de5fab76ff3115a6`](https://explore.qore.network/tx/0x466fdbf7bbf0c3ffd1682274425f66f2a7ab5d18818b67f8de5fab76ff3115a6?network=testnet) |
+| Code on chain = this repo's Foundry build | SisirLedger `0xbb0973b47bfe5fd5dd398d63163c90e925a42749ca69d76266be8cad697a282d`, SisirSeal `0x51bd75b9d6305e9f870828ce5181a45faa584a62e2e6ef8c107060b4664de7ab`, SisirSealV2 `0xb291a869c91c7cb409dc7378a2c8c830fe3bbca04b02f14938d2b94a1dbab82e` (keccak of runtime code; compare `cast code` with `forge inspect … deployedBytecode`) |
+| Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
+
+**Testing with your own QoreX:** a fresh account has no ML-DSA-87 key yet. Press **Register my key** first (1 uqor to
+yourself), then **Anchor this report**. You need about 0.25 testnet QOR from the faucet in QoreX.
+
 ## Try it
 
 You need Node.js 20.10 or later. From the folder that holds your contracts:
@@ -160,8 +181,8 @@ On the QoreChain testnet (`qorechain-diana`, EVM chain id 9800) I deployed it fr
 
 | What | Value |
 |---|---|
-| SisirLedger | `0xd457db8651842898ca63784dfc006b6d85dacc50`, block 10607847, tx `0xbcf4b982…23365b` |
-| Anchor 0 | `fixtures/workshop` (2 files, 2 findings), block 10607876, tx `0xb3befb41…d0f343` |
+| SisirLedger | `0xd457db8651842898ca63784dfc006b6d85dacc50`, block 10607847, tx [`0xbcf4b982860572222c756b730f6885ab6c93ca1705ea50aed56d0ed56023365b`](https://explore.qore.network/tx/0xbcf4b982860572222c756b730f6885ab6c93ca1705ea50aed56d0ed56023365b?network=testnet) |
+| Anchor 0 | `fixtures/workshop` (2 files, 2 findings), block 10607876, tx [`0xb3befb410e8f3bb490e546494cb9d475d650161776740c0110a0313d88d0f343`](https://explore.qore.network/tx/0xb3befb410e8f3bb490e546494cb9d475d650161776740c0110a0313d88d0f343?network=testnet) |
 | Refused | the same anchor from `0x6BB1152BB1720EEDBD0e7753874F78eF82E77d68`, an account with no key: `NotQuantumReady` |
 
 Each EVM transaction went through an EVM access window for one transaction, opened by a hybrid-signed
@@ -173,7 +194,7 @@ with no key cannot open a window to send a transaction at all.
 Anchor 1 took the playground's route. `npm run wallet-run` in `scripts/testnet` built the same `MsgCrossVMCall` the page
 builds and had the official QoreX test wallet (`@qorechain/qorex-wallet-mock`, profile `current`) sign it, from a fresh
 account. The wallet registered the account's ML-DSA-87 key in its own transaction first. The anchor landed in block
-10926121 (Cosmos tx `D6E26BAC…AB10D26`, code 0, with the `PQCHybridSignature` extension), recorded for the wallet's
+10926121 (Cosmos tx [`D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26`](https://explore.qore.network/tx/D6E26BAC540B11206870CAA3FB1B0F57B645672419D8C617A018D5FD0AB10D26?network=testnet), code 0, with the `PQCHybridSignature` extension), recorded for the wallet's
 account `0x672645194b16947e7a117efca4978d26b4df7767`. It used 447,052 gas; the first try at 400,000 ran out of gas
 and anchored nothing. Both are in [`evidence/wallet-native.json`](evidence/wallet-native.json).
 
@@ -198,15 +219,15 @@ derives from a phrase file outside the repository, and checks the bytes it signs
 
 | What | Value |
 |---|---|
-| SisirSeal | `0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`, block 11142819, tx `0xfb4bdb95…c12432` |
-| Seal 0 | `fixtures/workshop`, the workshop 2 vault in draft and fixed form (2 files, 2 findings), nonce 0, block 11142831, tx `0x19e9c32c…d9ce1b` |
-| Seal 1 | `fixtures/workshop/QDayVault_v1_fixed.sol` (0 findings), nonce 1, block 11142849, tx `0x466fdbf7…3115a6` |
+| SisirSeal | `0x43315cc1ddeaca4f3064ac2dcac13cfc05a4ff69`, block 11142819, tx [`0xfb4bdb959d1f2b7000ce993d8e8766dae77b06c016ffd57772bf2f23e9c12432`](https://explore.qore.network/tx/0xfb4bdb959d1f2b7000ce993d8e8766dae77b06c016ffd57772bf2f23e9c12432?network=testnet) |
+| Seal 0 | `fixtures/workshop`, the workshop 2 vault in draft and fixed form (2 files, 2 findings), nonce 0, block 11142831, tx [`0x19e9c32c065fed4386426afc0c6ba17c73b4c13fc4ac12cc68a1dadba0d9ce1b`](https://explore.qore.network/tx/0x19e9c32c065fed4386426afc0c6ba17c73b4c13fc4ac12cc68a1dadba0d9ce1b?network=testnet) |
+| Seal 1 | `fixtures/workshop/QDayVault_v1_fixed.sol` (0 findings), nonce 1, block 11142849, tx [`0x466fdbf7bbf0c3ffd1682274425f66f2a7ab5d18818b67f8de5fab76ff3115a6`](https://explore.qore.network/tx/0x466fdbf7bbf0c3ffd1682274425f66f2a7ab5d18818b67f8de5fab76ff3115a6?network=testnet) |
 | Refused: forged | the signature with one byte changed: `BadSignature` |
 | Refused: no key | the keyless account signing with its own unregistered key: `NotQuantumReady` |
 | Refused: replay | the accepted signature sent again after the nonce moved: `BadSignature` |
 
 The refusals are `eth_call`s answered by the deployed contract and the real precompiles, before and after each seal.
-The runtime code on chain hashes to `0x51bd75b9…4de7ab`, the same as the Foundry build of this commit. Everything is in
+The runtime code on chain hashes to `0x51bd75b9d6305e9f870828ce5181a45faa584a62e2e6ef8c107060b4664de7ab`, the same as the Foundry build of this commit. Everything is in
 [`evidence/testnet.json`](evidence/testnet.json) (`seal`, `seals`). The playground lists the newest seals under the
 recent anchors, each marked "Signature checked on chain by pqcVerify"
 ([decision 0016](docs/decisions/0016-signed-reports-in-sisirseal.md)).
@@ -232,8 +253,8 @@ The message format is tested against the official QoreSign test vectors in Found
 
 | What | Value |
 |---|---|
-| SisirSealV2 | [`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`](https://explore.qore.network/address/0x84d802687550fc0e9e585bbe3f3cf4d85acd4688), deployed in [`0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377`](https://explore.qore.network/tx/0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377), block 11146142 |
-| Seal 0 | `fixtures/workshop` (2 findings), signed with `signArbitrary` by `qor1vuny2x2tz628u7s30m72f9udy66d7am8d4w6e0`, nonce 0, block 11146210: [`1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF`](https://explore.qore.network/tx/1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF), code 0, `MsgCrossVMCall` with `PQCHybridSignature`, 760,395 gas |
+| SisirSealV2 | [`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`](https://explore.qore.network/address/0x84d802687550fc0e9e585bbe3f3cf4d85acd4688?network=testnet), deployed in [`0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377`](https://explore.qore.network/tx/0xc3573e53a0fcc25915f2408b9d5c9fb49517fc6dad3dd5cd7cb10c423834f377?network=testnet), block 11146142 |
+| Seal 0 | `fixtures/workshop` (2 findings), signed with `signArbitrary` by `qor1vuny2x2tz628u7s30m72f9udy66d7am8d4w6e0`, nonce 0, block 11146210: [`1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF`](https://explore.qore.network/tx/1F830E1B525272679C579A0235773BD8731242D7085A957398C4A289A4E403FF?network=testnet), code 0, `MsgCrossVMCall` with `PQCHybridSignature`, 760,395 gas |
 | Refused: replay | the same signature again: `BadSignature` |
 | Refused: forged | one byte changed: `BadSignature` |
 | Refused: no key | an account with no registered key: `NotQuantumReady` |
@@ -249,15 +270,24 @@ message in the panel, and anchoring is unaffected. The playground lists these se
 | Suite | Tests | What it covers |
 |---|---|---|
 | CLI and rules (vitest) | 176 | every rule on its fixtures (wrappers that hand the key status or the message to a caller included), the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
-| Playground (vitest) | 42 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes, the sign-and-seal flow |
-| Playground end to end (Playwright) | 12 | sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
+| Playground (vitest) | 48 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes, the key step for a fresh QoreX account, the real QoreX revert text, the sign-and-seal flow |
+| Playground end to end (Playwright) | 12 | sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the key step then the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
 | SisirSealV2 (Foundry) | 28 | the official QoreSign message vectors, a signed report, replayed, forged, unprefixed and v1 signatures, another key, account, deployment, EVM chain or Native chain id, keys without proof, inactive precompiles, and fuzzed signatures and hex data |
 | SisirSeal (Foundry) | 30 | a signed report, forged and replayed signatures, a signature for another report, account, contract or chain, keys without proof, of another algorithm or length, inactive precompiles, and fuzzed signatures, hashes and lengths |
-| Testnet setup (vitest) | 74 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK, SisirSeal's message bytes and the seal run with real ML-DSA-87 signatures, the QoreSign vectors and the QoreX test wallet's `signArbitrary` |
+| Testnet setup (vitest) | 75 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor and key-step bytes against the SDK, SisirSeal's message bytes and the seal run with real ML-DSA-87 signatures, the QoreSign vectors and the QoreX test wallet's `signArbitrary` |
 
 The numbers are from the last full run of [`scripts/gerbang-ujian.sh`](scripts/gerbang-ujian.sh), which CI runs. It
 also type-checks, builds the playground and scans the history for secrets.
+
+## Threat model
+
+Against a Q-Day attacker who holds an account's secp256k1 key but not its ML-DSA-87 key
+([`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md)): **SisirSeal and SisirSealV2 cannot be abused**, because the contract
+checks an ML-DSA-87 signature with `pqcVerify` over a message bound to the chain, the contract, the account and a nonce.
+**A Native anchor cannot be forged** either: QoreX signs it with both keys and the chain checks both. **The EVM-lane
+fallback can**: while an account's own EVM window is open, its transactions need only the ordinary key, so an attacker
+could spend that one-transaction window on a false anchor (no funds at risk). That gap is why SisirSeal exists.
 
 ## Limits
 
@@ -267,14 +297,19 @@ also type-checks, builds the playground and scans the history for secrets.
   reason it cannot see. [`docs/rules.md`](docs/rules.md) lists what each rule does not catch.
 - Eight rules is a short list. They are the QoreChain-specific mistakes the docs and workshops name. Sisir is not a
   general Solidity linter and not an audit.
-- QoreX does not sign EVM transactions yet, so the playground anchors from QoreX's Native lane. That route ran on the
-  testnet with the official QoreX test wallet, which follows QoreX's published behaviour, and the end-to-end test
-  drives it in Chromium against a fake chain. The same holds for "Sign and seal with QoreX" (SisirSealV2): the testnet
-  seal was signed by the test wallet in its `planned` profile. No test drives the real QoreX extension.
+- QoreX does not sign EVM transactions yet, so the playground anchors from QoreX's Native lane. On 2 December 2026 the
+  real QoreX extension (0.4.6) anchored from the live page:
+  [`1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`](https://explore.qore.network/tx/1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C?network=testnet),
+  block 11146722, with `pqc_hybrid_verify status=verified`. The automated tests use the official QoreX test wallet
+  against a fake chain. "Sign and seal with QoreX" (SisirSealV2) has so far been signed only by that test wallet.
+- **A fresh QoreX account** has no ML-DSA-87 key on chain, and QoreX 0.4.6 checks a contract call before it registers
+  the key, so the call cannot run. The page notices and offers **Register my key** (1 uqor to yourself; QoreX
+  registers the key first), then you anchor again. Sending any amount from inside QoreX does the same
+  ([decision 0018](docs/decisions/0018-register-the-key-before-the-first-anchor.md)).
 - QoreX uses different accounts for the Native and EVM lanes. The ledger records a Native anchor for the EVM form of
   the Native account, and the page shows which address that is.
 - The Native anchor's gas limit is 1,000,000 (`anchor.nativeAnchorGas` in `config/app.json`), and the fee is the
-  whole limit: 0.15 testnet QOR. A first transaction from an account with no ML-DSA-87 key adds QoreX's own key
+  whole limit: 0.15 testnet QOR. The one-time key step costs about 0.06 QOR more, plus QoreX's own key
   registration.
 - Testnet only. Nothing here is meant for mainnet.
 
@@ -333,5 +368,8 @@ akaun. Panel di laman menandakan setiap laporan itu "Tandatangan disemak dalam r
 (`0x84d802687550fc0e9e585bbe3f3cf4d85acd4688`), menerima tandatangan dalam format mesej QoreSign
 (`qorechain-msg-v1|`), jadi butang "Tandatangan dan meterai dengan QoreX" di laman meminta QoreX menandatangani laporan
 dengan `signArbitrary`, dan kontrak menyemaknya dengan `pqcVerify`. Di testnet, laluan itu ditandatangani oleh dompet ujian
-rasmi QoreX, bukan sambungan QoreX sebenar. Dokumentasi lain dalam repositori ini dalam
+rasmi QoreX, bukan sambungan QoreX sebenar. Sauh dari sambungan QoreX sebenar (0.4.6) sudah berjaya pada 2 Disember 2026
+(tx `1B32FEC5514CDE5161AE6A5083190B54B6472CCD3EE6935FCCCD6FA58FF0373C`, blok 11146722). Akaun QoreX yang baharu belum ada
+kunci ML-DSA-87 di rantaian: laman meminta anda menekan "Daftar kunci saya" (1 uqor kepada diri sendiri) dahulu, kemudian
+sauh sekali lagi. Model ancaman ada dalam [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Dokumentasi lain dalam repositori ini dalam
 bahasa Inggeris.

@@ -31,6 +31,20 @@ contract is a new deployment, listed here with its new address.
   level `info`, which does not change the exit code. New fixtures for both rules; the workshop 2 draft still gives
   S003 on line 29 and S007 on line 31, and the official examples are unchanged.
 
+### Fixed
+
+- A fresh QoreX account (no ML-DSA-87 key on chain yet) pressing "Anchor this report" got no popup and "Something
+  went wrong": QoreX 0.4.6 simulates the call before it registers the key, and the ledger refuses a keyless account.
+  The page now checks the key first and offers "Register my key" (1 uqor to the account itself, so QoreX registers
+  the key), then the anchor. The QoreX revert and an unfunded account get their own messages. Transaction hashes on
+  the page open the testnet explorer (decision 0018).
+
+### Documentation
+
+- `docs/THREAT-MODEL.md`: what a Q-Day attacker holding only the secp256k1 key can and cannot do to each contract and
+  lane. README: a checklist for judges with every transaction hash in full and linked, and the first anchor from the
+  real QoreX extension (`evidence/qorex-real.json`).
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
