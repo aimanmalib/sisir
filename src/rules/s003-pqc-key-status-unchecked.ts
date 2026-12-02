@@ -3,6 +3,7 @@ import { asLowLevelCall, callsPrecompile, destinationOf, type Destination } from
 import { bodyRule, type BodyScope } from './body-rule.js';
 import { callSites, enclosing, handedIdentifiers, returnedAt } from './callers.js';
 import { qorechain } from './qorechain.js';
+import { checkedEarlier } from './s003-checked-earlier.js';
 import type { DetailRef } from './text.js';
 
 const FN = 'pqcKeyStatus';
@@ -124,7 +125,7 @@ export const s003 = bodyRule('S003', (scope) => {
       const dest = destinationOf(node, parentOf.get(node));
       if (!dest) return;
       const { missing, handed } = sortFields(scope, (i) => dest.slots[i], (i) => readHere(scope, dest, i));
-      if (missing.length) scope.report(node, unread(missing));
+      if (missing.length && !checkedEarlier(node, body, parentOf, scope.unit)) scope.report(node, unread(missing));
       checkCallers(scope, handed);
       return;
     }

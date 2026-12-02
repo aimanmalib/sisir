@@ -67,6 +67,15 @@ flagged (`fixtures/rules/S003/negative-decode-twice.sol`). Short decodes are rep
 
 A result that is ignored entirely is not reported, because nothing trusts it.
 
+A call that reads only the key bytes (`(, , bytes memory pubkey, ) = KEYS.pqcKeyStatus(account)`) is not reported when
+the same function has already checked `registered` and `possessionProven` for the same account earlier: with its own
+`pqcKeyStatus` call, or through a function in the same file that reverts on its own or whose answer goes into
+`require`, `assert` or an `if` (`negative-checked-earlier-helper.sol`, `negative-checked-earlier-guard.sol`). A check
+of a different account, or a check whose answer is thrown away, does not count (`positive-checked-other-account.sol`,
+`positive-checked-result-ignored.sol`). **Why S003 still flags the key bytes read after a check in another
+transaction:** the key status can change between transactions (a key can be rotated), so the function that trusts
+the key must check it in the same transaction.
+
 ## S004 pqc-verify-result-ignored (error)
 
 Source: https://docs.qorechain.io/build-before-qday/workshop-2 (the workshop vault reverts unless

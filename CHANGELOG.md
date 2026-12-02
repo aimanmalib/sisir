@@ -6,6 +6,13 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Changed
+
+- S003 no longer reports a call that reads only the key bytes when the same function has already checked
+  `registered` and `possessionProven` for the same account (its own call, or a same-file helper that reverts or
+  whose answer is required). A check of another account, or one in another transaction, still counts as missing; why
+  is in `docs/rules.md`. Four new fixtures; the workshop draft still gives S003 on line 29 and S007 on line 31.
+
 ### Added
 
 - Evidence of a fresh account in the real QoreX extension (0.4.6) running the whole page on the testnet: QoreX's key
