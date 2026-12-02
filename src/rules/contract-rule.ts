@@ -1,4 +1,4 @@
-import { fileBindings, isNode, walk, type Node } from './ast.js';
+import { fileBindings, isNode, parents, walk, type Node } from './ast.js';
 import type { Rule, RuleContext } from './types.js';
 
 /** What a rule sees for one contract: its functions with bodies and the file-level bindings. */
@@ -7,7 +7,19 @@ export interface ContractScope {
   /** Functions and modifiers that have a body, in source order. */
   functions: Node[];
   file: ReadonlyMap<string, Node>;
+  /** The whole file and its parent links, for rules that look one hop out to callers in other contracts. */
+  unit: Node;
+  unitParents: ReadonlyMap<Node, Node>;
   report: RuleContext['report'];
+}
+
+function bodied(contract: Node): Node[] {
+  return (contract.subNodes as Node[]).filter((n) => (n.type === 'FunctionDefinition' || n.type === 'ModifierDefinition') && isNode(n.body));
+}
+
+/** The scope of another contract in the same file, sharing the file, unit and report of `like`. */
+export function scopeFor(contract: Node, like: ContractScope): ContractScope {
+  return contract === like.contract ? like : { ...like, contract, functions: bodied(contract) };
 }
 
 /** Builds a rule that inspects one contract at a time, for checks that follow calls between its functions. */
@@ -16,16 +28,18 @@ export function contractRule(id: string, inspect: (scope: ContractScope) => void
     id,
     create(context) {
       let file = new Map<string, Node>();
+      let unit: Node = { type: 'SourceUnit', children: [] };
+      let unitParents: Map<Node, Node> | undefined;
       return {
         SourceUnit(node) {
-          file = fileBindings(node as Node);
+          unit = node as Node;
+          unitParents = undefined;
+          file = fileBindings(unit);
         },
         ContractDefinition(node) {
           const contract = node as Node;
-          const functions = (contract.subNodes as Node[]).filter(
-            (n) => (n.type === 'FunctionDefinition' || n.type === 'ModifierDefinition') && isNode(n.body),
-          );
-          inspect({ contract, functions, file, report: context.report });
+          unitParents ??= parents(unit);
+          inspect({ contract, functions: bodied(contract), file, unit, unitParents, report: context.report });
         },
       };
     },

@@ -65,7 +65,7 @@ export function lintSource(source: string, options: LintOptions): FileResult {
     return rule.create({
       file,
       source,
-      report(node, detail) {
+      report(node, detail, level) {
         const loc = node.loc ?? { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } };
         const ref = typeof detail === 'string' ? undefined : detail;
         const message = typeof detail === 'string' ? `${entry.message} ${detail}` : renderMessage(entry, ref, 'en');
@@ -74,7 +74,7 @@ export function lintSource(source: string, options: LintOptions): FileResult {
         seen.add(key);
         findings.push({
           ruleId: entry.id,
-          level: entry.level,
+          level: level ?? entry.level,
           file,
           line: loc.start.line,
           column: loc.start.column + 1,

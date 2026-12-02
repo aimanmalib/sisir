@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { catalog, lintSource, loadQoreChain, qorechain, rules } from '../src/rules/index.js';
+import { catalog, lintSource, loadQoreChain, qorechain, renderDetail, ruleText, rules } from '../src/rules/index.js';
 
 const ROOT = join(import.meta.dirname, '..', 'fixtures', 'rules');
 const SHIPPED = rules.map((r) => r.id);
@@ -57,6 +57,27 @@ describe.each(SHIPPED)('%s fixtures', (id) => {
 });
 
 describe('finding text', () => {
+  it('S007 on a public verify wrapper with no caller in the file is a note, in both languages', () => {
+    const src = readFileSync(join(ROOT, 'S007', 'positive-library-verify-no-caller.sol'), 'utf8');
+    const [f] = lintSource(src, { file: 'a.sol', rules }).findings.filter((x) => x.ruleId === 'S007');
+    expect(f?.level).toBe('info');
+    expect(f?.detail).toEqual({ key: 'fromCaller' });
+    expect(f?.message).toMatch(/nothing in this file calls the function/);
+    expect(renderDetail(ruleText('S007', 'ms'), f!.detail!, 'ms')).toMatch(/tiada apa-apa dalam fail ini memanggil/);
+  });
+
+  it('S007 judges a verify wrapper at each caller: an error on the caller that leaves things out, none on the wrapper', () => {
+    const src = readFileSync(join(ROOT, 'S007', 'positive-verify-wrapper-unbound-caller.sol'), 'utf8');
+    const found = lintSource(src, { file: 'a.sol', rules }).findings.filter((x) => x.ruleId === 'S007');
+    expect(found.map((x) => [x.line, x.level])).toEqual([[19, 'error']]);
+  });
+
+  it('S003 reports the caller of a wrapper that drops possessionProven, not the wrapper', () => {
+    const src = readFileSync(join(ROOT, 'S003', 'positive-wrapper-caller-ignores-proven.sol'), 'utf8');
+    const found = lintSource(src, { file: 'a.sol', rules }).findings.filter((x) => x.ruleId === 'S003');
+    expect(found.map((x) => [x.line, x.message])).toEqual([[24, expect.stringMatching(/possessionProven is never read/)]]);
+  });
+
   it('S001 names the precompile it points at', () => {
     const src = 'contract A { address constant P = 0x0000000000000000000000000000000000000A02; }';
     const [f] = lintSource(src, { file: 'a.sol', rules }).findings;

@@ -4,8 +4,13 @@ import type { Rule, RuleContext } from './types.js';
 /** What a rule sees for one function or modifier body. */
 export interface BodyScope {
   body: Node;
+  /** The function or modifier that owns the body. */
+  owner: Node;
   bindings: ReadonlyMap<string, Node>;
   parentOf: ReadonlyMap<Node, Node>;
+  /** The whole file and its parent links, for rules that look one hop out to callers. */
+  unit: Node;
+  unitParents: ReadonlyMap<Node, Node>;
   report: RuleContext['report'];
 }
 
@@ -15,14 +20,19 @@ export function bodyRule(id: string, inspect: (scope: BodyScope) => void): Rule 
     id,
     create(context) {
       let file = new Map<string, Node>();
+      let unit: Node = { type: 'SourceUnit', children: [] };
+      let unitParents: Map<Node, Node> | undefined;
       const onBody = (owner: Node): void => {
         if (!isBodyOwner(owner)) return;
         const body = owner.body as Node;
-        inspect({ body, bindings: bodyBindings(body, file), parentOf: parents(body), report: context.report });
+        unitParents ??= parents(unit);
+        inspect({ body, owner, bindings: bodyBindings(body, file), parentOf: parents(body), unit, unitParents, report: context.report });
       };
       return {
         SourceUnit(node) {
-          file = fileBindings(node as Node);
+          unit = node as Node;
+          unitParents = undefined;
+          file = fileBindings(unit);
         },
         FunctionDefinition: (node) => onBody(node as Node),
         ModifierDefinition: (node) => onBody(node as Node),

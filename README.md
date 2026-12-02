@@ -248,7 +248,7 @@ message in the panel, and anchoring is unaffected. The playground lists these se
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 165 | every rule on its fixtures, the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
+| CLI and rules (vitest) | 176 | every rule on its fixtures (wrappers that hand the key status or the message to a caller included), the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
 | Playground (vitest) | 42 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes, the sign-and-seal flow |
 | Playground end to end (Playwright) | 12 | sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
@@ -261,7 +261,8 @@ also type-checks, builds the playground and scans the history for secrets.
 
 ## Limits
 
-- Every rule is a syntax heuristic over one file. Sisir does not follow data across functions or contracts and does
+- Every rule is a syntax heuristic over one file. Sisir follows a value at most one call away (a helper that
+  builds the message, a wrapper that hands the key status or the message to its caller), never across files, and does
   not run the code. It will miss a mistake that is spread over two functions, and it can flag code that is safe for a
   reason it cannot see. [`docs/rules.md`](docs/rules.md) lists what each rule does not catch.
 - Eight rules is a short list. They are the QoreChain-specific mistakes the docs and workshops name. Sisir is not a

@@ -55,7 +55,8 @@ export interface RuleContext {
   file: string;
   source: string;
   /** `detail` is a key into the rule's catalog details; a plain string is English as written (tests only). */
-  report(node: { loc?: ASTNode['loc'] | undefined }, detail?: DetailRef | string): void;
+  /** `level` lowers one finding below the rule's level: a note the rule cannot judge within this file. */
+  report(node: { loc?: ASTNode['loc'] | undefined }, detail?: DetailRef | string, level?: Level): void;
 }
 
 /** A rule only walks the AST. Text, level and docs come from the catalog. */

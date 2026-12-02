@@ -17,7 +17,7 @@ contract Partial {
         nonce++;
     }
 
-    // The caller supplies the whole message, so nothing is bound.
+    // The caller supplies the whole message and nothing in this file calls it: a note (info), not an error.
     function check(bytes calldata sig, bytes calldata message) external view returns (bool) {
         (bool ok, bytes memory ret) = PQC_VERIFY.staticcall(abi.encodeCall(IQorePQC.pqcVerify, (key, sig, message))); // expect S007
         return ok && ret.length >= 32 && abi.decode(ret, (bool));

@@ -21,6 +21,16 @@ contract is a new deployment, listed here with its new address.
 - Tests against the official QoreSign test vectors (Foundry, and `scripts/testnet` with real ML-DSA-87); the
   end-to-end fake chain checks each seal with real ML-DSA-87.
 
+### Changed
+
+- S003 no longer reports a function that hands `registered` and `possessionProven` back to its caller (named
+  returns or `return (a, b)`). It looks one hop out instead: each caller in the same file must read both, and a
+  caller that drops one is reported on its call.
+- S007 judges a message that is a parameter of the function calling `pqcVerify` (a verify library, a public check
+  helper) at each caller in the same file. A public or external wrapper with no caller in the file gets a note at
+  level `info`, which does not change the exit code. New fixtures for both rules; the workshop 2 draft still gives
+  S003 on line 29 and S007 on line 31, and the official examples are unchanged.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

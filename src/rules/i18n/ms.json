@@ -51,7 +51,8 @@
       "message": "Mesej yang disemak oleh pqcVerify tidak mengikat block.chainid, address(this) atau pembilang yang berubah, jadi tandatangan boleh diulang tayang.",
       "fix": "Masukkan block.chainid, address(this) dan nonce yang berubah setiap kali dipakai ke dalam mesej yang ditandatangani.",
       "details": {
-        "leavesOut": "Ia tidak memasukkan {parts}."
+        "leavesOut": "Ia tidak memasukkan {parts}.",
+        "fromCaller": "Di sini mesej ialah parameter dan tiada apa-apa dalam fail ini memanggil fungsi itu, jadi pemanggilnya mesti mengikat semua itu."
       },
       "terms": {
         "chainid": "block.chainid",

@@ -47,9 +47,17 @@ Catches a `pqcKeyStatus` result where `registered` or `possessionProven` is skip
 read again in the same function. For a low-level call it also catches an `abi.decode` of the return data
 with fewer than four types, which drops `possessionProven`.
 
+A function that hands the fields back to its caller (named return values, or `return (registered,
+possessionProven)`) is not reported for them. Instead the rule looks one hop out: every call to that function in
+the same file must read the returned values, and a caller that drops one is reported on its call
+(`fixtures/rules/S003/negative-wrapper-returns-both.sol`, `positive-wrapper-caller-ignores-proven.sol`). A wrapper
+that returns `registered` but neither reads nor returns `possessionProven` is still reported on the wrapper
+(`positive-wrapper-drops-proven.sol`).
+
 Does not catch:
 - a field that is read but does not gate the action (for example only logged);
-- a result passed to another function that is expected to check it;
+- a result passed to a function that is expected to check it, or handed back more than one hop;
+- a wrapper whose callers are in other files;
 - results stored in a struct or state variable and checked elsewhere.
 
 When the raw answer is decoded more than once, the decodes are judged together: a field counts as read if any
@@ -118,9 +126,17 @@ the same contract that return it, as the workshop vault does with `withdrawalMes
 variable, or a mapping entry, that the contract changes outside the constructor with `++`, `--`, `+=`, `-=`
 or an assignment that reads its old value.
 
+When the message is a parameter of the function that calls `pqcVerify` (a verify library, a public `check`
+helper), the message is judged where each call in the same file builds it: a caller that leaves something out is
+reported on its argument, the wrapper is not (`fixtures/rules/S007/positive-verify-wrapper-unbound-caller.sol`,
+`negative-library-verify-bound-caller.sol`). A public or external wrapper with no caller in the file gets a note
+(level `info`, exit code unchanged): "the message comes from the caller" (`positive-library-verify-no-caller.sol`).
+
 Does not catch, or stays silent on:
-- a message that passes through a parameter of an internal or private function, or a call to another
+- an internal or private wrapper with no caller in the file, or a message built from a call to another
   contract or library, because the rule cannot see what it holds;
+- a message hashed and turned into text before it is signed (as SisirSealV2 does): the rule cannot follow it
+  through the hex encoding and stays silent;
 - a counter that is part of the message but never checked against the stored value;
 - replay protection that marks each used message in a mapping instead of using a counter. Such code is
   reported as missing a counter.

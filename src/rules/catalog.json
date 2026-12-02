@@ -79,7 +79,8 @@
       "message": "The message checked by pqcVerify does not bind block.chainid, address(this) or a changing counter, so a signature can be replayed.",
       "fix": "Include block.chainid, address(this) and a nonce that changes on every use in the signed message.",
       "details": {
-        "leavesOut": "It leaves out {parts}."
+        "leavesOut": "It leaves out {parts}.",
+        "fromCaller": "Here the message is a parameter and nothing in this file calls the function, so whoever calls it must bind them."
       },
       "terms": {
         "chainid": "block.chainid",
