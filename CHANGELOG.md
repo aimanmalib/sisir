@@ -25,6 +25,11 @@ contract is a new deployment, listed here with its new address.
   whose answer is required). A check of another account, or one in another transaction, still counts as missing; why
   is in `docs/rules.md`. Four new fixtures; the workshop draft still gives S003 on line 29 and S007 on line 31.
 
+### Documentation
+
+- Demo video: the key step and the QoreSign seal now show the real QoreX extension on a fresh account (the prompts
+  and the transactions above), and the terminal shows the 1.2.2 CLI.
+
 ## [1.2.1] - 2026-12-02
 
 ### Documentation
