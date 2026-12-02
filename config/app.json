@@ -67,8 +67,8 @@
   "video": {
     "_comment": "The demo video, served by this site from a host folder (decision 0014). path is the public route; the file of the same base name sits in SISIR_VIDEO_DIR (deploy/hos.env, mounted read-only, never in the image or in git). deploy/deploy.sh refuses to deploy when the file's size or sha256 differ from bytes and sha256. cacheSeconds: browser and edge cache time, which deploy/nginx/nginx.conf must match.",
     "path": "/video/sisir.mp4",
-    "bytes": 12487677,
-    "sha256": "8266fe4484f34e2c16f3780691de0bfc48d05b2dfbe97d1eb0f39f202fc6dc1b",
+    "bytes": 16729858,
+    "sha256": "74bfef5f74d5e407b5a0d9b678f237503e702501e2802fc4416bc707f57a5a0d",
     "cacheSeconds": 86400
   }
 }

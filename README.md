@@ -144,8 +144,9 @@ example. [`docs/official-examples.md`](docs/official-examples.md) has the table 
 
 [sisir.sasateguh.com](https://sisir.sasateguh.com) runs the same rule engine as the CLI, bundled for the browser. It
 opens on the workshop draft, with each finding tied to its line. You can load the fixed vault, edit the code, paste
-your own, or upload a file. It is in English and Bahasa Melayu. The one-minute
-[demo video](https://sisir.sasateguh.com/video/sisir.mp4) (MP4) walks through it, and the masthead links to it too.
+your own, or upload a file. It is in English and Bahasa Melayu. The 90-second
+[demo video](https://sisir.sasateguh.com/video/sisir.mp4) (MP4) walks through it, including an anchor signed in the real
+QoreX extension, and the masthead links to it too.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="The Sisir playground on desktop: the workshop 2 draft vault on the left with two findings tied to lines 29 and 31, and the inspection register for S001 to S008 on the right"> <img src="docs/images/screenshot-mobile.png" width="180" alt="The same playground on an iPhone, with the summary of findings above the code"></p>
 
@@ -358,7 +359,7 @@ Issues and pull requests are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md). 
 
 Sisir ialah linter untuk kontrak Solidity di QoreChain. Ia menyemak lapan kesilapan pasca-kuantum dan jambatan
 Cross-VM sebelum anda deploy, dan setiap dapatan memaut ke dokumen rasmi. Cuba dalam pelayar, dalam Bahasa Melayu, di
-[sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Video demo selama satu minit (MP4, bahasa Inggeris)
+[sisir.sasateguh.com/?lang=ms](https://sisir.sasateguh.com/?lang=ms). Video demo selama 90 saat (MP4, bahasa Inggeris)
 ada di [sisir.sasateguh.com/video/sisir.mp4](https://sisir.sasateguh.com/video/sisir.mp4). Panel lejar di laman itu menyauh
 laporan dari QoreX dengan satu transaksi Native bertandatangan hibrid (secp256k1 + ML-DSA-87) yang menjalankan
 `SisirLedger.anchor`, kerana QoreX belum menandatangani transaksi EVM. Kontrak kedua, SisirSeal
