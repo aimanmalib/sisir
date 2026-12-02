@@ -70,7 +70,7 @@ export async function openWindow(ctx: LedgerCtx, actor: Actor, gas: bigint, targ
 }
 
 /** Sign at the nonce read after the window opened (opening advances it), send, and require success. */
-async function sendEvm(ctx: LedgerCtx, actor: Actor, tx: Omit<EvmTxRequest, 'nonce' | 'chainId' | 'maxFeePerGas' | 'maxPriorityFeePerGas'>): Promise<EvmReceipt> {
+export async function sendEvm(ctx: LedgerCtx, actor: Actor, tx: Omit<EvmTxRequest, 'nonce' | 'chainId' | 'maxFeePerGas' | 'maxPriorityFeePerGas'>): Promise<EvmReceipt> {
   const nonce = await ctx.evm.nonce(actor.evm as Hex);
   const raw = await actor.signEvm({ ...tx, ...fees(ctx), nonce });
   const r = await ctx.evm.sendAndWait(raw);
@@ -78,7 +78,7 @@ async function sendEvm(ctx: LedgerCtx, actor: Actor, tx: Omit<EvmTxRequest, 'non
   return r;
 }
 
-function errorName(abi: Abi, data: Hex): string {
+export function errorName(abi: Abi, data: Hex): string {
   try {
     return decodeErrorResult({ abi, data }).errorName;
   } catch {

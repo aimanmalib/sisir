@@ -54,6 +54,38 @@ export interface AnchorRecord {
   revertData?: string;
 }
 
+/**
+ * One SisirSeal case (decision 0016). `signed` is a sent `anchorSigned` (`evm_tx` and the window `cosmos_tx`). The
+ * others are the contract's own refusals, read with `eth_call` at `height`: `forged` (one byte of the signature
+ * changed), `keyless` (an account with no registered key signs with its own key) and `replay` (the accepted signature
+ * sent again after the nonce moved). The signature itself is in the transaction's calldata; the record keeps its hash.
+ */
+export interface SealRecord {
+  case: 'signed' | 'forged' | 'keyless' | 'replay';
+  expect: 'success' | 'revert';
+  account: string;
+  from: string;
+  target: string;
+  files: string[];
+  reportHash: string;
+  sourceHash: string;
+  findings: number;
+  /** The signer's nonce the signed message carries. */
+  nonce: string;
+  /** keccak256 of the signed message, as `sealMessage` returned it. */
+  messageHash: string;
+  /** keccak256 of the ML-DSA-87 signature sent. */
+  signatureHash: string;
+  height: number;
+  id?: string;
+  evm_tx?: string;
+  cosmos_tx?: string;
+  gasUsed?: number;
+  method?: 'eth_call';
+  reason?: string;
+  revertData?: string;
+}
+
 export interface Evidence {
   network: string;
   accounts: Record<string, { cosmos: string; evm: string }>;
@@ -61,10 +93,13 @@ export interface Evidence {
   keys: Record<string, TxRecord>;
   ledger?: LedgerRecord;
   anchors: AnchorRecord[];
+  /** SisirSeal as deployed, next to the ledger. */
+  seal?: LedgerRecord;
+  seals: SealRecord[];
 }
 
 export function emptyEvidence(network: string): Evidence {
-  return { network, accounts: {}, keys: {}, anchors: [] };
+  return { network, accounts: {}, keys: {}, anchors: [], seals: [] };
 }
 
 /** Read the record, or start one. A record for another network stops the run rather than being mixed in. */

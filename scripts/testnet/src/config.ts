@@ -22,6 +22,8 @@ export interface TestnetConfig {
   funding: { amountQor: string; fundBelowQor: string; funderMinQor: string };
   /** Deploying SisirLedger and anchoring with it. */
   ledger: LedgerConfig;
+  /** Deploying SisirSeal and anchoring signed reports with it (decision 0016). */
+  seal: SealConfig;
   /** Path from the repository root of the public record of what was sent. */
   evidence: string;
 }
@@ -35,6 +37,15 @@ export interface LedgerConfig {
   priorityFeeWei: string;
   /** What `anchor` lints and anchors when no path is given, from the repository root. */
   defaultTarget: string;
+}
+
+export interface SealConfig {
+  /** forge build output of SisirSeal, from the repository root. */
+  artifact: string;
+  /** Gas limit of the deployment. */
+  deployGas: number;
+  /** Gas limit of one `anchorSigned`: the 4,627-byte signature in calldata, the key read and pqcVerify. */
+  anchorGas: number;
 }
 
 /** The anchor values shared with the playground (`anchor` in config/app.json). */
@@ -59,6 +70,8 @@ export interface ChainConfig {
   anchor: AnchorConfig;
   /** contracts.sisirLedger: empty until the ledger is deployed. */
   ledger: string;
+  /** contracts.sisirSeal: empty until SisirSeal is deployed. */
+  seal: string;
 }
 
 const QOR = /^\d+(\.\d+)?$/;
@@ -94,6 +107,10 @@ export function checkTestnetConfig(raw: unknown): TestnetConfig {
   if (!Number.isInteger(l.deployGas) || l.deployGas <= 0) fail('ledger.deployGas must be a positive whole number');
   if (typeof l.priorityFeeWei !== 'string' || !/^\d+$/.test(l.priorityFeeWei)) fail('ledger.priorityFeeWei must be a whole number string');
   if (typeof l.defaultTarget !== 'string' || l.defaultTarget === '') fail('ledger.defaultTarget is missing');
+  const s = c.seal;
+  if (typeof s?.artifact !== 'string' || !s.artifact.endsWith('.json')) fail('seal.artifact must name a forge build file');
+  for (const k of ['deployGas', 'anchorGas'] as const)
+    if (!Number.isInteger(s[k]) || s[k] <= 0) fail(`seal.${k} must be a positive whole number`);
   if (typeof c.evidence !== 'string' || c.evidence.startsWith('/') || c.evidence.includes('..'))
     fail('evidence must be a path inside the repository');
   return c;
@@ -106,7 +123,7 @@ export function loadConfig(root: string): { testnet: TestnetConfig; chain: Chain
   const app = read('config/app.json') as {
     chain?: { nativeId?: unknown; id?: unknown; evmRpc?: unknown };
     anchor?: Partial<AnchorConfig>;
-    contracts?: { sisirLedger?: unknown };
+    contracts?: { sisirLedger?: unknown; sisirSeal?: unknown };
   };
   const { nativeId, id, evmRpc } = app.chain ?? {};
   if (typeof nativeId !== 'string' || typeof evmRpc !== 'string' || !Number.isInteger(id))
@@ -118,7 +135,9 @@ export function loadConfig(root: string): { testnet: TestnetConfig; chain: Chain
     throw new Error('config/app.json: anchor.maxFeePerGasWei must be a whole number string');
   const ledger = app.contracts?.sisirLedger ?? '';
   if (typeof ledger !== 'string') throw new Error('config/app.json: contracts.sisirLedger must be a string');
-  return { testnet, chain: { nativeId, evmId: id as number, evmRpc, anchor: a as AnchorConfig, ledger } };
+  const seal = app.contracts?.sisirSeal ?? '';
+  if (typeof seal !== 'string') throw new Error('config/app.json: contracts.sisirSeal must be a string');
+  return { testnet, chain: { nativeId, evmId: id as number, evmRpc, anchor: a as AnchorConfig, ledger, seal } };
 }
 
 /** A QOR decimal string to base units, refusing anything that is not a plain non-negative decimal. */

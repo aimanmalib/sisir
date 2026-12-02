@@ -17,23 +17,26 @@ export function loadArtifact(path: string): Artifact {
   return { abi: json.abi, bytecode: bytecode as Hex };
 }
 
-const LEDGER_KEY = /("sisirLedger"\s*:\s*)"[^"]*"/;
-
 /**
- * Write the ledger address into config/app.json as `contracts.sisirLedger`, changing that one value only so the rest
- * of the file keeps its layout. Refuses to replace a different address that is already there.
+ * Write a contract address into config/app.json as `contracts.<key>`, changing that one value only so the rest of the
+ * file keeps its layout. Refuses to replace a different address that is already there.
  */
-export function setLedgerAddress(path: string, address: string): void {
+export function setContractAddress(path: string, key: 'sisirLedger' | 'sisirSeal', address: string): void {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) throw new Error(`${address} is not an address`);
   const text = readFileSync(path, 'utf8');
-  const current = (JSON.parse(text) as { contracts?: { sisirLedger?: unknown } }).contracts?.sisirLedger;
-  if (typeof current !== 'string') throw new Error(`${path} has no contracts.sisirLedger`);
+  const current = (JSON.parse(text) as { contracts?: Record<string, unknown> }).contracts?.[key];
+  if (typeof current !== 'string') throw new Error(`${path} has no contracts.${key}`);
   if (current !== '' && current.toLowerCase() !== address.toLowerCase())
-    throw new Error(`${path} already names ${current} as SisirLedger`);
-  const next = text.replace(LEDGER_KEY, `$1"${address}"`);
-  const check = (JSON.parse(next) as { contracts: { sisirLedger: string } }).contracts.sisirLedger;
-  if (check !== address) throw new Error(`could not write contracts.sisirLedger in ${path}`);
+    throw new Error(`${path} already names ${current} as contracts.${key}`);
+  const next = text.replace(new RegExp(`("${key}"\\s*:\\s*)"[^"]*"`), `$1"${address}"`);
+  const check = (JSON.parse(next) as { contracts: Record<string, string> }).contracts[key];
+  if (check !== address) throw new Error(`could not write contracts.${key} in ${path}`);
   const tmp = `${path}.tmp-${process.pid}`;
   writeFileSync(tmp, next);
   renameSync(tmp, path);
+}
+
+/** `contracts.sisirLedger` in config/app.json. */
+export function setLedgerAddress(path: string, address: string): void {
+  setContractAddress(path, 'sisirLedger', address);
 }
