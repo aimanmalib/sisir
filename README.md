@@ -248,12 +248,13 @@ message in the panel, and anchoring is unaffected. The playground lists these se
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| CLI and rules (vitest) | 163 | every rule on its fixtures, the workshop vault, the official workshop 3 cross-VM example, Sisir on its own two contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
-| Playground (vitest) | 36 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes |
-| Playground end to end (Playwright) | 8 | the signed reports panel in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
+| CLI and rules (vitest) | 165 | every rule on its fixtures, the workshop vault, the official workshop 3 cross-VM example, Sisir on its own three contracts with one check removed at a time, the three output formats against the `SARIF` 2.1.0 schema, exit codes, broken files, the report hash, the deploy script, the GitHub About box and release notes |
+| Playground (vitest) | 42 | components, the Malay and English text, code highlighting, the window and Native anchor message bytes, the sign-and-seal flow |
+| Playground end to end (Playwright) | 12 | sign and seal with QoreX checked with real ML-DSA-87 by the fake chain, a forged signature, QoreX that refuses `signArbitrary`, the signed reports panels in both languages, the Native anchor in Chromium against the QoreX test wallet and a fake chain, for the wallet as it is today and as planned, the older EVM path for a QoreX without the Native capability, a declined signature, the wallet dialogs at 320 px |
 | SisirLedger (Foundry) | 14 | a quantum-ready account, no proof, no key, an empty, missing or reverting precompile, the latest list, and fuzzed hashes and accounts |
+| SisirSealV2 (Foundry) | 28 | the official QoreSign message vectors, a signed report, replayed, forged, unprefixed and v1 signatures, another key, account, deployment, EVM chain or Native chain id, keys without proof, inactive precompiles, and fuzzed signatures and hex data |
 | SisirSeal (Foundry) | 30 | a signed report, forged and replayed signatures, a signature for another report, account, contract or chain, keys without proof, of another algorithm or length, inactive precompiles, and fuzzed signatures, hashes and lengths |
-| Testnet setup (vitest) | 65 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK, SisirSeal's message bytes and the seal run with real ML-DSA-87 signatures |
+| Testnet setup (vitest) | 74 | funding once, the key registration, the deploy and anchor steps against an in-memory chain for both lanes, the keyless refusal, the Native anchor bytes against the SDK, SisirSeal's message bytes and the seal run with real ML-DSA-87 signatures, the QoreSign vectors and the QoreX test wallet's `signArbitrary` |
 
 The numbers are from the last full run of [`scripts/gerbang-ujian.sh`](scripts/gerbang-ujian.sh), which CI runs. It
 also type-checks, builds the playground and scans the history for secrets.
