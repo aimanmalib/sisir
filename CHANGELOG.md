@@ -38,6 +38,8 @@ contract is a new deployment, listed here with its new address.
   The page now checks the key first and offers "Register my key" (1 uqor to the account itself, so QoreX registers
   the key), then the anchor. The QoreX revert and an unfunded account get their own messages. Transaction hashes on
   the page open the testnet explorer (decision 0018).
+- With no QoreX in the browser, the ledger band now shows the main route (one hybrid-signed Native transaction) and
+  says where to get QoreX; the three-step EVM window route is only for a QoreX without the Native lane.
 
 ### Documentation
 

@@ -123,6 +123,7 @@
     "nativeStep": "Anchor from QoreX",
     "nativeHint": "One Native transaction runs SisirLedger.anchor with the two hashes and the findings count. QoreX signs it with your secp256k1 and ML-DSA-87 keys together, so no EVM window is needed. If the account has no ML-DSA-87 key on chain yet, the page asks you to register it first.",
     "anchoredNoBlock": "Anchored.",
+    "noQorex": "QoreX is not in this browser yet: Connect QoreX shows where to get it. This is the main route. A wallet without QoreX's Native lane anchors through an EVM window instead, in three steps.",
     "registerKey": "Register my key",
     "keyHint": "First, one small transaction to yourself ({amount} {denom} plus the fee). QoreX registers your ML-DSA-87 key on chain just before it. Then anchor again. Sending any amount from inside QoreX does the same.",
     "keyDone": "Your ML-DSA-87 key is registered. Anchor the report again.",

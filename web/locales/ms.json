@@ -123,6 +123,7 @@
     "nativeStep": "Sauh dari QoreX",
     "nativeHint": "Satu transaksi Native menjalankan SisirLedger.anchor dengan dua cincangan dan bilangan dapatan. QoreX menandatanganinya dengan kunci secp256k1 dan ML-DSA-87 anda serentak, jadi EVM window tidak diperlukan. Jika akaun ini belum ada kunci ML-DSA-87 di rantai, halaman ini meminta anda mendaftarkannya dahulu.",
     "anchoredNoBlock": "Disauhkan.",
+    "noQorex": "QoreX belum ada dalam pelayar ini: Sambung QoreX menunjukkan di mana untuk mendapatkannya. Ini laluan utama. Dompet tanpa lorong Native QoreX menyauh melalui EVM window, dalam tiga langkah.",
     "registerKey": "Daftar kunci saya",
     "keyHint": "Mula-mula, satu transaksi kecil kepada diri sendiri ({amount} {denom} campur yuran). QoreX mendaftarkan kunci ML-DSA-87 anda di rantai sejurus sebelumnya. Kemudian sauh sekali lagi. Menghantar apa-apa jumlah dari dalam QoreX pun sama.",
     "keyDone": "Kunci ML-DSA-87 anda sudah berdaftar. Sauh laporan ini sekali lagi.",

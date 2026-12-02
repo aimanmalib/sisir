@@ -1,3 +1,4 @@
+import { getQorexNative } from '@qorechain/qorex-types';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useState, type ReactNode } from 'react';
 import { useAccount } from 'wagmi';
@@ -192,6 +193,7 @@ export function AnchorPanel({ digest, fileName, reason, ledger }: AnchorDockProp
         </Step>
         {lane === 'native' ? (
           <Step n={2} title={t('anchor.nativeStep')} hint={t('anchor.nativeHint')} state={anchorStep.status === 'done' ? 'done' : onChain ? 'now' : 'todo'}>
+            {getQorexNative() ? null : <p className="step__aside">{t('anchor.noQorex')}</p>}
             <AnchorButton step={anchorStep} enabled={live && onChain && !(anchorStep.status === 'error' && anchorStep.kind === 'needKey')} onClick={anchor} />
             <AnchorDone step={anchorStep} />
             <StepError step={anchorStep} />

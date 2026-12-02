@@ -53,8 +53,9 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
   const { writeContractAsync } = useWriteContract();
   const client = usePublicClient({ chainId: appChainId });
   const queries = useQueryClient();
-  // Read on every render: QoreX may inject its provider after the page has loaded.
-  const lane: AnchorLane = nativeSender() ? 'native' : 'evm';
+  // Read on every render: QoreX may inject its provider after the page has loaded. With no QoreX at all the page
+  // shows the main route, the Native lane; the window route is only for a QoreX without signAndBroadcast.
+  const lane: AnchorLane = nativeSender() || !getQorexNative() ? 'native' : 'evm';
 
   // A different report needs its own anchor; the window stays open for it.
   const reportHash = digest?.reportHash ?? null;
@@ -97,7 +98,11 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
 
   const anchorNative = useCallback(async () => {
     const native = nativeSender();
-    if (!ledger || !digest || !client || !native) return;
+    if (!ledger || !digest || !client) return;
+    if (!native) {
+      setAnchorStep({ status: 'error', kind: 'notInstalled' });
+      return;
+    }
     setAnchorStep({ status: 'pending' });
     try {
       const out = await anchorFromNative(native, client, ledger, digest);
@@ -125,7 +130,10 @@ export function useAnchor(digest: ReportDigest | null, ledger: `0x${string}` | n
   /** "Register my key" (decision 0018): a 1 uqor send to the account itself, so QoreX registers its ML-DSA-87 key first. */
   const registerKey = useCallback(async () => {
     const native = nativeSender();
-    if (!native) return;
+    if (!native) {
+      setKeyStep({ status: 'error', kind: 'notInstalled' });
+      return;
+    }
     setKeyStep({ status: 'pending' });
     try {
       const out = await registerKeyFromNative(native);

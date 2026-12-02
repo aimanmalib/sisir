@@ -49,6 +49,18 @@ test("the signed reports panel in Bahasa Melayu", async ({ page }) => {
   await expect(seals.getByText("Tandatangan disemak dalam rantaian oleh pqcVerify")).toBeVisible();
 });
 
+test("with no QoreX in the browser the ledger shows the main route: one Native transaction, no window", async ({ page }) => {
+  const chain = await installFakeChain(page);
+  await page.goto("/?lang=en");
+  const ledger = page.getByRole("region", { name: "Anchor this report" });
+  await expect(ledger.getByRole("heading", { name: "Anchor from QoreX" })).toBeVisible();
+  await expect(ledger.getByText(/^QoreX is not in this browser yet/)).toBeVisible();
+  await expect(ledger.getByRole("button", { name: "Open window in QoreX" })).toHaveCount(0);
+  await page.goto("/?lang=ms");
+  await expect(page.getByText(/^QoreX belum ada dalam pelayar ini/)).toBeVisible();
+  expect(chain.nativeTxs).toHaveLength(0);
+});
+
 /** The Native lane (decision 0015): one hybrid-signed MsgCrossVMCall runs SisirLedger.anchor, with no EVM window. */
 async function anchorsThroughNative(page: Page, profile: Profile) {
   const chain = await open(page, profile);
