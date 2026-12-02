@@ -107,7 +107,8 @@ The narration in the demo video is a clone of my own voice, made with ElevenLabs
 by Sascha Ende, ende.app (CC BY 4.0).
 
 The voice reads a few words in a respelled form so they come out right, for example "F.A.Q." and "C.I.". The captions
-keep the real spelling. A speech-to-text pass on the final mix matches the script word for word except for the names.
-It writes "Sisir" as "CCER", "QoreChain" as "Corchain" and "QoreX" as "CoreX", because it does not know those words.
+keep the real spelling. A speech-to-text pass on the final mix of the 2 December video matches the script word for word
+except for the names: it writes "QoreChain" as "Korchain", "QoreX" as "CoreX", "QoreSign" as "core sign" and
+"ML-DSA-87" as "MLDSA-87", because it does not know those words.
 An agent checked the audio against the script by transcription before the video went on the site. I have not watched
 the final cut from start to end.
